@@ -1,5 +1,8 @@
 import { imageUrl } from './imageAssets';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { supabase } from './lib/supabase';
+import { AuthGate } from './components/AuthGate';
+import { loadDemoAccount, executeDemoTrade, updateDemoPreferences } from './lib/demoAccount';
 import {
   ChatPost,
   PortfolioPosition,
@@ -43,75 +46,53 @@ const initialFigures = INITIAL_PUBLIC_FIGURES.map((figure) => ({
 
 export default function App() {
   const [activePage, setActivePage] = useState<string>('home');
+  const [authLoading, setAuthLoading] = useState(true);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [accountError, setAccountError] = useState('');
+  const [tradeBusy, setTradeBusy] = useState(false);
+
   const [figures, setFigures] = useState<PublicFigure[]>(initialFigures);
   const [selectedFigure, setSelectedFigure] = useState<PublicFigure>(initialFigures[0]);
   const [userProfile, setUserProfile] = useState<UserProfile>(
     INITIAL_USER_PROFILE
   );
 
-  // Initial user portfolio
-  const [portfolio, setPortfolio] = useState<PortfolioPosition[]>([
-    {
-      figureId: 'taylor-swift',
-      ticker: 'TSWFT',
-      name: 'Taylor Swift',
-      category: 'Musician',
-      avatar: imageUrl('/src/assets/images/taylor_swift_real_1792127077226.jpg'),
-      shares: 12,
-      averageBuyPrice: 790.0,
-      currentPrice: 842.5,
-      totalValue: 12 * 842.5,
-      pnl: 12 * (842.5 - 790.0),
-      pnlPercent: ((842.5 - 790.0) / 790.0) * 100,
-    },
-    {
-      figureId: 'kylian-mbappe',
-      ticker: 'MBAP',
-      name: 'Kylian Mbappé',
-      category: 'Athlete',
-      avatar: imageUrl('/src/assets/images/figure_world_athlete_1792123234435.jpg'),
-      shares: 15,
-      averageBuyPrice: 580.0,
-      currentPrice: 620.0,
-      totalValue: 15 * 620.0,
-      pnl: 15 * (620.0 - 580.0),
-      pnlPercent: ((620.0 - 580.0) / 580.0) * 100,
-    },
-  ]);
+  const [portfolio, setPortfolio] = useState<PortfolioPosition[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
 
-  // Initial transactions
-  const [transactions, setTransactions] = useState<Transaction[]>([
-    {
-      id: 'tx-101',
-      type: 'BUY',
-      ticker: 'TSWFT',
-      name: 'Taylor Swift',
-      shares: 12,
-      price: 790.0,
-      totalAmount: 9480.0,
-      timestamp: '2026-10-14 14:22',
-      status: 'Completed',
-    },
-    {
-      id: 'tx-102',
-      type: 'BUY',
-      ticker: 'MBAP',
-      name: 'Kylian Mbappé',
-      shares: 15,
-      price: 580.0,
-      totalAmount: 8700.0,
-      timestamp: '2026-10-15 09:10',
-      status: 'Completed',
-    },
-    {
-      id: 'tx-103',
-      type: 'DEPOSIT',
-      name: 'Vault Credit Line',
-      totalAmount: 50000.0,
-      timestamp: '2026-10-13 18:00',
-      status: 'Completed',
-    },
-  ]);
+  const refreshAccount = async (email: string) => {
+    const data = await loadDemoAccount(email, initialFigures);
+    setUserProfile(data.account);
+    setPortfolio(data.portfolio);
+    setTransactions(data.transactions);
+  };
+
+  useEffect(() => {
+    if (!supabase) { setAuthLoading(false); setAccountError('Add Supabase environment variables to enable demo accounts.'); return; }
+    let alive = true;
+    const applySession = async (email: string | null) => {
+      if (!alive) return;
+      setAuthLoading(true);
+      setAccountError('');
+      setAccountEmail(null);
+      setPortfolio([]);
+      setTransactions([]);
+      if (email) {
+        try { await refreshAccount(email); if (alive) setAccountEmail(email); }
+        catch (err) { if (alive) setAccountError(err instanceof Error ? err.message : 'Unable to load demo account'); }
+      }
+      if (alive) setAuthLoading(false);
+    };
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (error) setAccountError(error.message);
+      void applySession(data.user?.email || null);
+    });
+    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Defer client data queries until after Supabase's auth callback completes.
+      setTimeout(() => { void applySession(session?.user.email || null); }, 0);
+    });
+    return () => { alive = false; subscription.subscription.unsubscribe(); };
+  }, []);
 
   const [chatPosts, setChatPosts] = useState<ChatPost[]>(INITIAL_CHAT_POSTS);
 
@@ -129,121 +110,17 @@ export default function App() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // Trade Execution Logic
-  const handleExecuteTrade = (
-    fig: PublicFigure,
-    type: 'BUY' | 'SELL',
-    shares: number,
-    totalAmount: number
-  ) => {
-    const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
-
-    if (type === 'BUY') {
-      setUserProfile((prev) => ({
-        ...prev,
-        popCurrencyBalance: prev.popCurrencyBalance - totalAmount,
-      }));
-
-      setPortfolio((prev) => {
-        const existing = prev.find((p) => p.figureId === fig.id);
-        if (existing) {
-          const newShares = existing.shares + shares;
-          const newTotalCost = existing.averageBuyPrice * existing.shares + totalAmount;
-          const newAvg = newTotalCost / newShares;
-          return prev.map((p) =>
-            p.figureId === fig.id
-              ? {
-                  ...p,
-                  shares: newShares,
-                  averageBuyPrice: newAvg,
-                  totalValue: newShares * fig.currentPrice,
-                  pnl: newShares * (fig.currentPrice - newAvg),
-                  pnlPercent: ((fig.currentPrice - newAvg) / newAvg) * 100,
-                }
-              : p
-          );
-        } else {
-          return [
-            ...prev,
-            {
-              figureId: fig.id,
-              ticker: fig.ticker,
-              name: fig.name,
-              category: fig.category,
-              avatar: imageUrl(fig.avatar),
-              shares,
-              averageBuyPrice: fig.currentPrice,
-              currentPrice: fig.currentPrice,
-              totalValue: shares * fig.currentPrice,
-              pnl: 0,
-              pnlPercent: 0,
-            },
-          ];
-        }
-      });
-
-      setTransactions((prev) => [
-        {
-          id: `tx-${Date.now()}`,
-          type: 'BUY',
-          ticker: fig.ticker,
-          name: fig.name,
-          shares,
-          price: fig.currentPrice,
-          totalAmount,
-          timestamp: nowStr,
-          status: 'Completed',
-        },
-        ...prev,
-      ]);
-
-      showToast(`Bought ${shares} shares of ${fig.name} ($${fig.ticker})`);
-    } else {
-      setUserProfile((prev) => ({
-        ...prev,
-        popCurrencyBalance: prev.popCurrencyBalance + totalAmount,
-      }));
-
-      setPortfolio((prev) => {
-        const existing = prev.find((p) => p.figureId === fig.id);
-        if (!existing) return prev;
-
-        const remaining = existing.shares - shares;
-        if (remaining <= 0) {
-          return prev.filter((p) => p.figureId !== fig.id);
-        } else {
-          return prev.map((p) =>
-            p.figureId === fig.id
-              ? {
-                  ...p,
-                  shares: remaining,
-                  totalValue: remaining * fig.currentPrice,
-                  pnl: remaining * (fig.currentPrice - p.averageBuyPrice),
-                  pnlPercent:
-                    ((fig.currentPrice - p.averageBuyPrice) / p.averageBuyPrice) * 100,
-                }
-              : p
-          );
-        }
-      });
-
-      setTransactions((prev) => [
-        {
-          id: `tx-${Date.now()}`,
-          type: 'SELL',
-          ticker: fig.ticker,
-          name: fig.name,
-          shares,
-          price: fig.currentPrice,
-          totalAmount,
-          timestamp: nowStr,
-          status: 'Completed',
-        },
-        ...prev,
-      ]);
-
-      showToast(`Sold ${shares} shares of ${fig.name} ($${fig.ticker})`);
-    }
+  const handleExecuteTrade = async (fig: PublicFigure, type: 'BUY' | 'SELL', shares: number, _totalAmount: number) => {
+    if (!accountEmail || tradeBusy) return;
+    setTradeBusy(true);
+    try {
+      await executeDemoTrade(fig.id, type, shares);
+      await refreshAccount(accountEmail);
+      setTradeFigure(null);
+      showToast(`${type === 'BUY' ? 'Bought' : 'Sold'} ${shares} shares of ${fig.name} (demo)`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Trade failed');
+    } finally { setTradeBusy(false); }
   };
 
   // Breaking Event Simulation Logic (Real-time Candle reaction)
@@ -310,43 +187,8 @@ export default function App() {
     );
   };
 
-  const handleDeposit = (amt: number) => {
-    setUserProfile((prev) => ({
-      ...prev,
-      popCurrencyBalance: prev.popCurrencyBalance + amt,
-    }));
-    setTransactions((prev) => [
-      {
-        id: `tx-${Date.now()}`,
-        type: 'DEPOSIT',
-        name: 'Deposit via Bank Bridge',
-        totalAmount: amt,
-        timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
-        status: 'Completed',
-      },
-      ...prev,
-    ]);
-    showToast(`Deposited Ᵽ ${amt.toLocaleString()} to liquid POP wallet`);
-  };
-
-  const handleWithdraw = (amt: number) => {
-    setUserProfile((prev) => ({
-      ...prev,
-      popCurrencyBalance: prev.popCurrencyBalance - amt,
-    }));
-    setTransactions((prev) => [
-      {
-        id: `tx-${Date.now()}`,
-        type: 'WITHDRAW',
-        name: 'Withdraw to Bank',
-        totalAmount: amt,
-        timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
-        status: 'Completed',
-      },
-      ...prev,
-    ]);
-    showToast(`Withdrew Ᵽ ${amt.toLocaleString()} to ${userProfile.bankName}`);
-  };
+  const handleDeposit = (_amt: number) => showToast('Demo wallets receive a one-time virtual grant. Bank deposits are disabled.');
+  const handleWithdraw = (_amt: number) => showToast('This is simulation-only. Withdrawals are disabled.');
 
   const handleAddPost = (newPost: Omit<ChatPost, 'id' | 'timestamp' | 'likes'>) => {
     setChatPosts((prev) => [
@@ -371,6 +213,10 @@ export default function App() {
     ? portfolio.find((p) => p.figureId === tradeFigure.id)?.shares || 0
     : 0;
 
+  if (!supabase) return <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] p-10">{accountError || 'Supabase configuration required.'}</div>;
+  if (authLoading) return <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] p-10">Loading your POP account…</div>;
+  if (!accountEmail) return <><AuthGate />{accountError && <p className="text-red-400 bg-[#11070D] text-center p-3">{accountError}</p>}</>;
+
   return (
     <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] flex flex-col font-sans selection:bg-[#7C1D5C] selection:text-[#F5C451]">
       {/* Navbar with 3-Zone contract */}
@@ -384,6 +230,10 @@ export default function App() {
         onOpenCompare={() => setIsCompareOpen(true)}
       />
 
+      <div className="bg-[#1A0D17] text-xs text-[#FFFAF1]/75 px-6 py-2 flex justify-between items-center">
+        <span>DEMO TRADING ONLY · Virtual credits · No real money</span>
+        <button onClick={() => void supabase.auth.signOut()} className="text-[#F5C451] underline">Sign out</button>
+      </div>
       {/* Main Page Routing */}
       <main className="flex-1 bg-[#11070D]">
         {activePage === 'home' && (
@@ -454,8 +304,13 @@ export default function App() {
           <ProfilePage
             userProfile={userProfile}
             onUpdateProfile={(updated) => {
-              setUserProfile((prev) => ({ ...prev, ...updated }));
-              showToast('Profile information updated');
+              void (async () => {
+                try {
+                  await updateDemoPreferences(updated.nickname || userProfile.nickname, updated.privacy || userProfile.privacy, updated.tradeAlerts ?? userProfile.tradeAlerts);
+                  if (accountEmail) await refreshAccount(accountEmail);
+                  showToast('Profile preferences saved');
+                } catch (err) { showToast(err instanceof Error ? err.message : 'Save failed'); }
+              })();
             }}
           />
         )}
