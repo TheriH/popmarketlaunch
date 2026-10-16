@@ -2,6 +2,7 @@ import { imageUrl } from './imageAssets';
 import React, { useState, useEffect } from 'react';
 import { supabase } from './lib/supabase';
 import { AuthGate } from './components/AuthGate';
+import { PasswordRecovery } from './components/PasswordRecovery';
 import { loadDemoAccount, executeDemoTrade, updateDemoPreferences } from './lib/demoAccount';
 import {
   ChatPost,
@@ -47,6 +48,7 @@ const initialFigures = INITIAL_PUBLIC_FIGURES.map((figure) => ({
 export default function App() {
   const [activePage, setActivePage] = useState<string>('home');
   const [authLoading, setAuthLoading] = useState(true);
+  const [recoveringPassword, setRecoveringPassword] = useState(false);
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const [accountError, setAccountError] = useState('');
   const [tradeBusy, setTradeBusy] = useState(false);
@@ -89,8 +91,12 @@ export default function App() {
       if (error) setAccountError(error.message);
       void applySession(data.user?.email || null);
     });
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) => {
-      // Defer client data queries until after Supabase's auth callback completes.
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveringPassword(true);
+        setAuthLoading(false);
+        return;
+      }
       setTimeout(() => { void applySession(session?.user.email || null); }, 0);
     });
     return () => { alive = false; subscription.subscription.unsubscribe(); };
@@ -155,6 +161,7 @@ export default function App() {
     ? portfolio.find((p) => p.figureId === tradeFigure.id)?.shares || 0
     : 0;
 
+  if (recoveringPassword) return <PasswordRecovery onComplete={() => { setRecoveringPassword(false); void supabase?.auth.signOut(); }} />;
   if (!supabase) return <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] p-10">{accountError || 'Supabase configuration required.'}</div>;
   if (authLoading) return <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] p-10">Loading your POP account…</div>;
   if (!accountEmail) return <><AuthGate />{accountError && <p className="text-red-400 bg-[#11070D] text-center p-3">{accountError}</p>}</>;
