@@ -18,6 +18,9 @@ import {
 } from './data/mockData';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
+import { BetaHub } from './pages/BetaHub';
+import { loadBetaFeatures, setWatched, createPriceAlert, removePriceAlert, captureSnapshot } from './lib/betaFeatures';
+import type { PriceAlert, TraderRank } from './lib/betaFeatures';
 import { PublicFiguresPage } from './pages/PublicFiguresPage';
 import { NewsPage } from './pages/NewsPage';
 import { ChatPage } from './pages/ChatPage';
@@ -61,6 +64,12 @@ export default function App() {
 
   const [portfolio, setPortfolio] = useState<PortfolioPosition[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [watchlist, setWatchlist] = useState<string[]>([]);
+  const [alerts, setAlerts] = useState<PriceAlert[]>([]);
+  const [leaderboard, setLeaderboard] = useState<TraderRank[]>([]);
+  const [snapshots, setSnapshots] = useState<{date:string,value:number}[]>([]);
+  const [betaError, setBetaError] = useState('');
+  const refreshBeta = async () => { const data = await loadBetaFeatures(); setWatchlist(data.watchlist); setAlerts(data.alerts); setLeaderboard(data.leaderboard); setSnapshots(data.snapshots); };
 
   const refreshAccount = async (email: string) => {
     const data = await loadDemoAccount(email, initialFigures);
@@ -69,6 +78,7 @@ export default function App() {
     setFigures(data.pricedFigures);
     setSelectedFigure(data.pricedFigures[0] || initialFigures[0]);
     setTransactions(data.transactions);
+    try { await captureSnapshot(); await refreshBeta(); setBetaError(''); } catch (error) { setBetaError(error instanceof Error ? error.message : 'Beta features unavailable'); }
   };
 
   useEffect(() => {
@@ -81,6 +91,7 @@ export default function App() {
       setAccountEmail(null);
       setPortfolio([]);
       setTransactions([]);
+      setWatchlist([]); setAlerts([]); setLeaderboard([]); setSnapshots([]);
       if (email) {
         try { await refreshAccount(email); if (alive) setAccountEmail(email); }
         catch (err) { if (alive) setAccountError(err instanceof Error ? err.message : 'Unable to load demo account'); }
@@ -198,6 +209,17 @@ export default function App() {
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
           />
+        )}
+
+        {activePage === 'explore' && (
+          <div>
+            {betaError && <div className="max-w-7xl mx-auto mt-4 mx-4 px-4 py-3 text-[#FF6B6B] bg-[#1A0D17] rounded-lg">Extra beta features need their Supabase database migration: {betaError}</div>}
+            <BetaHub figures={figures} portfolio={portfolio} userProfile={userProfile} watchlist={watchlist} alerts={alerts} leaderboard={leaderboard} snapshots={snapshots}
+              onToggleWatch={async id => { await setWatched(id,!watchlist.includes(id)); await refreshBeta(); }}
+              onAddAlert={async(id,direction,price)=>{await createPriceAlert(id,direction,price);await refreshBeta();}}
+              onRemoveAlert={async id=>{await removePriceAlert(id);await refreshBeta();}}
+              onTrade={f=>setTradeFigure(f)} onDetail={f=>setDetailFigure(f)} />
+          </div>
         )}
 
         {activePage === 'figures' && (
