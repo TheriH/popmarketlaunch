@@ -1,0 +1,6 @@
+{
+  "name": "POP Market — Celebrity & Public Figure Stock Exchange",
+  "description": "The world's first stock market for icons, stars, athletes, and public figures. Trade shares evaluated on net worth, social opinion, public sentiment, and career achievements.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
