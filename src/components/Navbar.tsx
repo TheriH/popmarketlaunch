@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { UserProfile } from '../types';
-import { Wallet, Bot, User, Search, Calendar, ArrowRightLeft, Newspaper, Users, MessageSquare, Info, Home, Menu, X } from 'lucide-react';
+import { Wallet, Bot, User, Search, Calendar, ArrowRightLeft, Newspaper, Users, MessageSquare, Info, Home, Menu, X, Star } from 'lucide-react';
 
 interface NavbarProps {
   activePage: string;
@@ -29,6 +29,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const links = [
     { id: 'home', label: 'Market', icon: Home },
     { id: 'figures', label: 'Celebrities', icon: Users },
+    { id: 'explore', label: 'Discover', icon: Star },
     { id: 'catalysts', label: 'Catalysts', icon: Calendar },
     { id: 'news', label: 'News', icon: Newspaper },
     { id: 'chat', label: 'Trading Floor', icon: MessageSquare },
@@ -64,7 +65,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
           <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open navigation menu" aria-expanded={mobileOpen} aria-controls="mobile-pop-navigation" className="md:hidden p-2.5 rounded-xl border border-[#D4AF37]/50 text-[#F5C451] bg-[#1A0D17]"><Menu className="w-5 h-5" /></button>
         </div>
-        <nav aria-label="Main navigation" className="hidden md:grid grid-cols-7 gap-1.5 py-2">
+        <nav aria-label="Main navigation" className="hidden md:grid grid-cols-8 gap-1.5 py-2">
           {links.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => setActivePage(id)}
               aria-current={activePage === id ? 'page' : undefined}
