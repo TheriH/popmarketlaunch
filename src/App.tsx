@@ -35,12 +35,21 @@ import {
   Crown,
 } from 'lucide-react';
 
+const resolveAssetUrl = (source: string) => {
+  if (!source.startsWith('/src/assets/')) return source;
+
+  return new URL(`./assets/${source.replace('/src/assets/', '')}`, import.meta.url).href;
+};
+
+const initialFigures = INITIAL_PUBLIC_FIGURES.map((figure) => ({
+  ...figure,
+  avatar: resolveAssetUrl(figure.avatar),
+}));
+
 export default function App() {
   const [activePage, setActivePage] = useState<string>('home');
-  const [figures, setFigures] = useState<PublicFigure[]>(INITIAL_PUBLIC_FIGURES);
-  const [selectedFigure, setSelectedFigure] = useState<PublicFigure>(
-    INITIAL_PUBLIC_FIGURES[0]
-  );
+  const [figures, setFigures] = useState<PublicFigure[]>(initialFigures);
+  const [selectedFigure, setSelectedFigure] = useState<PublicFigure>(initialFigures[0]);
   const [userProfile, setUserProfile] = useState<UserProfile>(
     INITIAL_USER_PROFILE
   );
@@ -52,7 +61,7 @@ export default function App() {
       ticker: 'TSWFT',
       name: 'Taylor Swift',
       category: 'Musician',
-      avatar: '/src/assets/images/taylor_swift_real_1792127077226.jpg',
+      avatar: resolveAssetUrl('/src/assets/images/taylor_swift_real_1792127077226.jpg'),
       shares: 12,
       averageBuyPrice: 790.0,
       currentPrice: 842.5,
@@ -65,7 +74,7 @@ export default function App() {
       ticker: 'MBAP',
       name: 'Kylian Mbappé',
       category: 'Athlete',
-      avatar: '/src/assets/images/figure_world_athlete_1792123234435.jpg',
+      avatar: resolveAssetUrl('/src/assets/images/figure_world_athlete_1792123234435.jpg'),
       shares: 15,
       averageBuyPrice: 580.0,
       currentPrice: 620.0,
@@ -166,7 +175,7 @@ export default function App() {
               ticker: fig.ticker,
               name: fig.name,
               category: fig.category,
-              avatar: fig.avatar,
+              avatar: resolveAssetUrl(fig.avatar),
               shares,
               averageBuyPrice: fig.currentPrice,
               currentPrice: fig.currentPrice,
@@ -549,7 +558,7 @@ export default function App() {
                   >
                     <div className="flex items-center gap-3">
                       <img
-                        src={fig.avatar}
+                        src={resolveAssetUrl(fig.avatar)}
                         alt={fig.name}
                         referrerPolicy="no-referrer"
                         className="w-8 h-8 rounded-full object-cover border border-[#D4AF37]"
@@ -582,7 +591,7 @@ export default function App() {
 
       {/* Global Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-4 py-2.5 bg-[#1A0D17] border border-[#D4AF37]/60 text-[#FFFAF1] text-xs font-semibold rounded-xl shadow-2xl animate-in fade-in slide-in-from-bottom-2">
+        <div className="fixed bottom-6 left-6 z-50 flex items-center gap-2.5 px-4 py-2.5 bg-[#1A0D17] border border-[#D4AF37]/60 text-[#FFFAF1] text-xs font-semibold rounded-xl shadow-2xl animate-in fade-in">
           <CheckCircle2 className="w-4 h-4 text-[#2DD4BF] shrink-0" />
           <span>{toastMessage}</span>
         </div>
