@@ -64,6 +64,8 @@ export default function App() {
     const data = await loadDemoAccount(email, initialFigures);
     setUserProfile(data.account);
     setPortfolio(data.portfolio);
+    setFigures(data.pricedFigures);
+    setSelectedFigure(data.pricedFigures[0] || initialFigures[0]);
     setTransactions(data.transactions);
   };
 
@@ -123,67 +125,8 @@ export default function App() {
   };
 
   // Breaking Event Simulation Logic (Real-time Candle reaction)
-  const handleSimulateNews = (
-    figureId: string,
-    headline: string,
-    impactPercent: number,
-    isPositive: boolean
-  ) => {
-    const factor = isPositive ? 1 + impactPercent / 100 : 1 - Math.abs(impactPercent) / 100;
-
-    setFigures((prev) =>
-      prev.map((f) => {
-        if (f.id !== figureId) return f;
-
-        const newPrice = Math.round(f.currentPrice * factor * 10) / 10;
-        const newHist = [...f.historicalPrices.slice(1), newPrice];
-        const newCandle = {
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          open: f.currentPrice,
-          high: Math.max(f.currentPrice, newPrice) * 1.01,
-          low: Math.min(f.currentPrice, newPrice) * 0.99,
-          close: newPrice,
-        };
-
-        const updatedNews = [
-          {
-            id: `news-${Date.now()}`,
-            headline,
-            source: 'POP Breaking Wire',
-            timeAgo: 'Just now',
-            impactPercent: Math.abs(impactPercent),
-            impactType: (isPositive ? 'positive' : 'negative') as any,
-          },
-          ...f.recentNews,
-        ];
-
-        return {
-          ...f,
-          currentPrice: newPrice,
-          change24h: f.change24h + (isPositive ? impactPercent : -Math.abs(impactPercent)),
-          historicalPrices: newHist,
-          candleData: [...f.candleData.slice(1), newCandle],
-          recentNews: updatedNews,
-        };
-      })
-    );
-
-    // Also update selectedFigure if matches
-    if (selectedFigure.id === figureId) {
-      setSelectedFigure((prev) => {
-        const newPrice = Math.round(prev.currentPrice * factor * 10) / 10;
-        return {
-          ...prev,
-          currentPrice: newPrice,
-          change24h: prev.change24h + (isPositive ? impactPercent : -Math.abs(impactPercent)),
-          historicalPrices: [...prev.historicalPrices.slice(1), newPrice],
-        };
-      });
-    }
-
-    showToast(
-      `Breaking: ${headline} (${isPositive ? '+' : '-'}${Math.abs(impactPercent)}% Candle Reaction)`
-    );
+  const handleSimulateNews = (_figureId: string, _headline: string, _impactPercent: number, _isPositive: boolean) => {
+    showToast('Live price reactions are disabled for the demo beta; trading uses shared database prices.');
   };
 
   const handleDeposit = (_amt: number) => showToast('Demo wallets receive a one-time virtual grant. Bank deposits are disabled.');
