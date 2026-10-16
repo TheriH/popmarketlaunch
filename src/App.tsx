@@ -1,3 +1,4 @@
+import { imageUrl } from './imageAssets';
 import React, { useState } from 'react';
 import {
   ChatPost,
@@ -35,15 +36,9 @@ import {
   Crown,
 } from 'lucide-react';
 
-const resolveAssetUrl = (source: string) => {
-  if (!source.startsWith('/src/assets/')) return source;
-
-  return new URL(`./assets/${source.replace('/src/assets/', '')}`, import.meta.url).href;
-};
-
 const initialFigures = INITIAL_PUBLIC_FIGURES.map((figure) => ({
   ...figure,
-  avatar: resolveAssetUrl(figure.avatar),
+  avatar: imageUrl(figure.avatar),
 }));
 
 export default function App() {
@@ -61,7 +56,7 @@ export default function App() {
       ticker: 'TSWFT',
       name: 'Taylor Swift',
       category: 'Musician',
-      avatar: resolveAssetUrl('/src/assets/images/taylor_swift_real_1792127077226.jpg'),
+      avatar: imageUrl('/src/assets/images/taylor_swift_real_1792127077226.jpg'),
       shares: 12,
       averageBuyPrice: 790.0,
       currentPrice: 842.5,
@@ -74,7 +69,7 @@ export default function App() {
       ticker: 'MBAP',
       name: 'Kylian Mbappé',
       category: 'Athlete',
-      avatar: resolveAssetUrl('/src/assets/images/figure_world_athlete_1792123234435.jpg'),
+      avatar: imageUrl('/src/assets/images/figure_world_athlete_1792123234435.jpg'),
       shares: 15,
       averageBuyPrice: 580.0,
       currentPrice: 620.0,
@@ -175,7 +170,7 @@ export default function App() {
               ticker: fig.ticker,
               name: fig.name,
               category: fig.category,
-              avatar: resolveAssetUrl(fig.avatar),
+              avatar: imageUrl(fig.avatar),
               shares,
               averageBuyPrice: fig.currentPrice,
               currentPrice: fig.currentPrice,
@@ -558,7 +553,7 @@ export default function App() {
                   >
                     <div className="flex items-center gap-3">
                       <img
-                        src={resolveAssetUrl(fig.avatar)}
+                        src={imageUrl(fig.avatar)}
                         alt={fig.name}
                         referrerPolicy="no-referrer"
                         className="w-8 h-8 rounded-full object-cover border border-[#D4AF37]"
