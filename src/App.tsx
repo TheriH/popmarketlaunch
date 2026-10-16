@@ -153,7 +153,7 @@ export default function App() {
 
   const handleRegisterFigure = (newFig: PublicFigure) => {
     setFigures((prev) => [newFig, ...prev]);
-    showToast(`Successfully onboarded ${newFig.name} ($${newFig.ticker}) to exchange!`);
+    showToast(`${newFig.name} added for this browser session only. It is not listed in the shared demo market.`);
   };
 
   // Find owned shares for trade modal
@@ -214,7 +214,7 @@ export default function App() {
             onOpenTrade={(f) => setTradeFigure(f)}
             onOpenDetail={(f) => setDetailFigure(f)}
             onTradeBasket={(basket) => {
-              showToast(`Acquired 1 Index Unit of ${basket.name} ($${basket.ticker})`);
+              showToast(`${basket.name} is a preview basket only; basket orders are not enabled in the shared demo market.`);
             }}
           />
         )}
