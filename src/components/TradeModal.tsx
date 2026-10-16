@@ -27,6 +27,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
   const [isSuccess, setIsSuccess] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [completedOrder, setCompletedOrder] = useState<{ shares: number; total: number; type: 'BUY' | 'SELL' } | null>(null);
 
   const price = figure.currentPrice;
   const subtotal = shares * price;
@@ -46,6 +47,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
     setErrorMessage('');
     try {
       await onExecuteTrade(figure, tradeType, shares, total);
+      setCompletedOrder({ shares, total, type: tradeType });
       setIsSuccess(true);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Trade failed. Please try again.');
@@ -81,7 +83,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               </span>
             </div>
             <div className="text-xs text-[#FFFAF1]/60 font-mono mt-0.5">
-              Hollywood Spot Price: <strong className="text-[#FFFAF1]">Ᵽ {figure.currentPrice.toFixed(2)}</strong>
+              Demo Share Price: <strong className="text-[#FFFAF1]">Ᵽ {figure.currentPrice.toFixed(2)}</strong>
             </div>
           </div>
         </div>
@@ -119,16 +121,18 @@ export const TradeModal: React.FC<TradeModalProps> = ({
             <div className="w-12 h-12 rounded-full bg-[#2DD4BF]/20 text-[#2DD4BF] flex items-center justify-center mx-auto border border-[#2DD4BF]/40">
               <Check className="w-6 h-6 stroke-[3]" />
             </div>
-            <h4 className="text-base font-bold text-[#FFFAF1]">Hollywood Order Executed!</h4>
+            <h4 className="text-base font-bold text-[#FFFAF1]">Demo trade completed</h4>
             <p className="text-xs text-[#FFFAF1]/70 font-mono">
-              {tradeType === 'BUY' ? 'Acquired' : 'Liquidated'} {shares} shares of ${figure.ticker} for Ᵽ {total.toFixed(2)}
+              {completedOrder?.type === 'BUY' ? 'Bought' : 'Sold'} {completedOrder?.shares} shares of {figure.ticker} for Ᵽ {completedOrder?.total.toFixed(2)}
             </p>
+            <p className="text-xs text-[#FFFAF1]/60">Your wallet and portfolio have been updated.</p>
+            <button type="button" onClick={onClose} className="mt-3 px-5 py-2.5 rounded-xl btn-hollywood-primary text-sm font-bold">Back to market</button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Balance info */}
             <div className="flex items-center justify-between text-xs p-3 rounded-lg bg-[#11070D] border border-[#7C1D5C]/40 font-mono">
-              <span className="text-[#FFFAF1]/60">Available POP Vault:</span>
+              <span className="text-[#FFFAF1]/60">Available Virtual Credits:</span>
               <span className="text-[#F5C451] font-bold">Ᵽ {userBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</span>
             </div>
 
@@ -188,7 +192,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
                 <span className="text-[#D4AF37]">Ᵽ {fee.toFixed(2)}</span>
               </div>
               <div className="flex items-center justify-between font-bold pt-2 border-t border-[#7C1D5C]/30 text-sm">
-                <span className="text-[#FFFAF1]">Total Settlement:</span>
+                <span className="text-[#FFFAF1]">Order Total:</span>
                 <span className="text-[#F5C451]">Ᵽ {total.toFixed(2)}</span>
               </div>
             </div>
