@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { UserProfile } from '../types';
 import { Wallet, Bot, User, Search, Calendar, ArrowRightLeft, Newspaper, Users, MessageSquare, Info, Home, Menu, X } from 'lucide-react';
 
@@ -17,6 +18,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = (page: string) => { setActivePage(page); setMobileOpen(false); };
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileOpen(false); };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => { document.body.style.overflow = prior; window.removeEventListener('keydown', closeOnEscape); };
+  }, [mobileOpen]);
   const links = [
     { id: 'home', label: 'Market', icon: Home },
     { id: 'figures', label: 'Celebrities', icon: Users },
@@ -65,19 +74,50 @@ export const Navbar: React.FC<NavbarProps> = ({
           ))}
         </nav>
       </div>
-      {mobileOpen && <div className="md:hidden fixed inset-0 z-50">
-        <button type="button" className="fixed inset-0 bg-black/75" aria-label="Close navigation menu" onClick={() => setMobileOpen(false)} />
-        <nav id="mobile-pop-navigation" aria-label="Mobile navigation" className="fixed top-0 left-0 bottom-0 w-[min(85vw,320px)] bg-[#1A0D17] border-r border-[#D4AF37]/40 shadow-2xl p-5 flex flex-col gap-2 overflow-y-auto">
-          <div className="flex items-center justify-between mb-4"><span className="font-extrabold text-[#F5C451] text-xl">POP Market</span><button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="p-2 rounded-lg border border-[#7C1D5C]"><X className="w-5 h-5" /></button></div>
-          <p className="text-[11px] text-[#FFFAF1]/60 uppercase tracking-wider mb-1">Explore POP Market</p>
-          {links.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => navigate(id)} aria-current={activePage === id ? 'page' : undefined} className={'w-full flex items-center gap-3 p-3 rounded-xl text-sm font-semibold text-left ' + (activePage === id ? 'bg-[#7C1D5C] text-[#F5C451]' : 'hover:bg-[#7C1D5C]/30 text-[#FFFAF1]')}><Icon className="w-5 h-5 shrink-0" />{label}</button>)}
-          <div className="my-2 border-t border-[#7C1D5C]/60" />
-          <button onClick={() => navigate('wallet')} className="flex items-center gap-3 text-sm rounded-xl p-3 bg-[#11070D]"><Wallet className="w-5 h-5 text-[#F5C451]" /><span>Wallet · Ᵽ {userProfile.popCurrencyBalance.toLocaleString('en-US', {minimumFractionDigits:2})}</span></button>
-          <button onClick={() => {setMobileOpen(false);onOpenProfile();}} className="flex items-center gap-3 text-sm p-3 rounded-xl hover:bg-[#7C1D5C]/30"><User className="w-5 h-5 text-[#F5C451]" />My Profile</button>
-          <button onClick={() => {setMobileOpen(false);onSearchClick();}} className="flex items-center gap-3 text-sm p-3 rounded-xl hover:bg-[#7C1D5C]/30"><Search className="w-5 h-5 text-[#F5C451]" />Search Celebrities</button>
-          <button onClick={() => {setMobileOpen(false);onOpenAiBot();}} className="flex items-center gap-3 text-sm p-3 rounded-xl hover:bg-[#7C1D5C]/30"><Bot className="w-5 h-5 text-[#F5C451]" />AI Assistant</button>
-        </nav>
-      </div>}
+      {mobileOpen && createPortal(
+        <div role="dialog" aria-modal="true" aria-label="POP Market navigation" id="mobile-pop-navigation"
+          className="md:hidden fixed inset-0 z-[9999] bg-[#11070D] text-[#FFFAF1] flex flex-col"
+          style={{ height: '100dvh' }}>
+          <div className="flex items-center justify-between px-6 pt-7 pb-5 border-b border-[#D4AF37]/25">
+            <div>
+              <div className="font-extrabold tracking-tight text-2xl">POP <span className="text-[#F5C451]">Market</span></div>
+              <div className="text-[10px] uppercase tracking-[0.24em] text-[#D4AF37] mt-1">Celebrity Stock Exchange</div>
+            </div>
+            <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close navigation"
+              className="w-11 h-11 flex items-center justify-center border border-[#D4AF37]/50 rounded-full">
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+          <nav aria-label="Mobile navigation" className="flex-1 min-h-0 overflow-y-auto px-6 pt-7 pb-5">
+            <p className="text-[10px] text-[#D4AF37] font-semibold tracking-[0.3em] uppercase mb-5">Explore</p>
+            <div className="flex flex-col">
+              {links.map(({id,label},index) => (
+                <button key={id} type="button" onClick={() => navigate(id)}
+                  aria-current={activePage === id ? 'page' : undefined}
+                  className={'flex items-center justify-between text-left border-b border-[#7C1D5C]/40 py-3.5 min-h-[56px] group ' + (activePage === id ? 'text-[#F5C451]' : 'text-[#FFFAF1]')}>
+                  <span className="text-[clamp(1.45rem,6vw,2.1rem)] font-semibold tracking-tight">{label}</span>
+                  <span className="text-xs text-[#D4AF37]/80 font-mono">{String(index+1).padStart(2,'0')}</span>
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3 mt-7">
+              <button onClick={() => navigate('wallet')} className="text-left border border-[#D4AF37]/35 rounded-xl bg-[#1A0D17] p-3">
+                <span className="text-[11px] text-[#D4AF37] block mb-1">My Wallet</span>
+                <span className="font-bold text-sm">Ᵽ {userProfile.popCurrencyBalance.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}</span>
+              </button>
+              <button onClick={() => {setMobileOpen(false); onOpenProfile();}} className="text-left border border-[#D4AF37]/35 rounded-xl bg-[#1A0D17] p-3">
+                <span className="text-[11px] text-[#D4AF37] block mb-1">My Account</span>
+                <span className="font-bold text-sm">View Profile ↗</span>
+              </button>
+            </div>
+          </nav>
+          <div className="px-6 pt-3 pb-7 border-t border-[#D4AF37]/25 flex items-center justify-between">
+            <span className="text-[10px] text-[#FFFAF1]/50 tracking-wide">SIMULATED TRADING ONLY</span>
+            <button onClick={() => {setMobileOpen(false);onSearchClick();}} className="flex items-center gap-2 text-sm font-semibold text-[#F5C451]"><Search className="w-4 h-4"/> Search</button>
+          </div>
+        </div>,
+        document.body
+      )}
     </header>
   );
 };
