@@ -193,6 +193,7 @@ export default function App() {
             onOpenTrade={(f) => setTradeFigure(f)}
             onOpenDetail={(f) => setDetailFigure(f)}
             userProfile={userProfile}
+            portfolio={portfolio}
             onNavigate={(p) => setActivePage(p)}
             searchQuery={searchQuery}
             setSearchQuery={setSearchQuery}
