@@ -1,3 +1,4 @@
+import { imageUrl } from './imageAssets';
 import React, { useState } from 'react';
 import {
   ChatPost,
