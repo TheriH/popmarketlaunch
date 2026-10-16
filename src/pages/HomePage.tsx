@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PublicFigure, UserProfile } from '../types';
+import { PublicFigure, UserProfile, PortfolioPosition } from '../types';
 import { StockChart } from '../components/StockChart';
 import { InfluenceMap } from '../components/InfluenceMap';
 import { ValuationBreakdown } from '../components/ValuationBreakdown';
@@ -26,6 +26,7 @@ interface HomePageProps {
   onOpenTrade: (figure: PublicFigure) => void;
   onOpenDetail: (figure: PublicFigure) => void;
   userProfile: UserProfile;
+  portfolio: PortfolioPosition[];
   onNavigate: (page: string) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -38,11 +39,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenTrade,
   onOpenDetail,
   userProfile,
+  portfolio,
   onNavigate,
   searchQuery,
   setSearchQuery,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const holdingsValue = portfolio.reduce((total, position) => total + position.totalValue, 0);
+  const portfolioValue = holdingsValue + userProfile.popCurrencyBalance;
+  const topMovers = [...figures].sort((a, b) => b.change24h - a.change24h).slice(0, 3);
+
 
   const filteredFigures = figures.filter((f) => {
     const matchesCat =
@@ -65,44 +71,40 @@ export const HomePage: React.FC<HomePageProps> = ({
 
   return (
     <div className="space-y-8 pb-16 bg-[#11070D] text-[#FFFAF1]">
-      {/* Hollywood Hero Banner */}
-      <section className="bg-gradient-to-b from-[#1A0D17] to-[#11070D] border-b border-[#7C1D5C]/40 py-12 px-4 sm:px-6 relative overflow-hidden">
-        {/* Subtle gold ambient glow */}
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#D4AF37]/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
-          <div className="space-y-3 max-w-2xl">
-            <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#D4AF37]">
-              <Crown className="w-4 h-4 text-[#F5C451]" />
-              <span>THE HOLLYWOOD CELEBRITY STOCK EXCHANGE · 20 ICONS LISTED</span>
+      <section className="bg-gradient-to-b from-[#1A0D17] to-[#11070D] border-b border-[#7C1D5C]/40 px-4 sm:px-6 py-7 lg:py-9">
+        <div className="max-w-7xl mx-auto space-y-5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-2">
+              <p className="text-[11px] font-mono font-bold uppercase tracking-widest text-[#D4AF37]">POP Market · Celebrity Stock Exchange</p>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold">Trade the Culture. Invest in Icons.</h1>
+              <p className="text-sm text-[#FFFAF1]/65 max-w-2xl">Discover trending celebrities, follow simulated prices, and build your virtual portfolio. No real money involved.</p>
             </div>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#FFFAF1] leading-tight">
-              Trade the Culture. Invest in Icons.
-            </h1>
-            <p className="text-sm text-[#FFFAF1]/80 leading-relaxed">
-              POP Market prices famous people against a strict 30/20/15/35 parameter matrix: Net Worth (30%), Social Opinion (20%), Public Sentiment (15%), and Comparable Career Achievements (35%).
-            </p>
+            <button onClick={() => onNavigate('figures')} className="self-start lg:self-center px-5 py-3 rounded-xl btn-hollywood-primary text-sm font-bold flex items-center gap-2">Explore & Trade Celebrities <ArrowUpRight className="w-4 h-4" /></button>
           </div>
-
-          {/* Quick Portfolio Snapshot */}
-          <div className="p-5 rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 flex items-center gap-6 shadow-2xl shrink-0">
-            <div>
-              <div className="text-[11px] text-[#FFFAF1]/60 font-mono">Available POP Vault</div>
-              <div className="text-2xl font-extrabold font-mono text-[#F5C451]">
-                Ᵽ {userProfile.popCurrencyBalance.toLocaleString('en-US', { minimumFractionDigits: 2 })}
-              </div>
-              <div className="text-xs text-[#2DD4BF] flex items-center gap-1 font-mono font-semibold">
-                <TrendingUp className="w-3.5 h-3.5" />
-                <span>+12.8% 30-Day Return</span>
-              </div>
-            </div>
-            <button
-              onClick={() => onNavigate('wallet')}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold btn-hollywood-primary flex items-center gap-1.5 shadow-lg"
-            >
-              <span>Vault</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onClick={() => onNavigate('wallet')} className="text-left bg-[#1A0D17] border border-[#7C1D5C]/50 hover:border-[#D4AF37] rounded-xl p-4">
+              <div className="flex justify-between items-center text-xs text-[#FFFAF1]/60"><span>Available Wallet</span><Wallet className="w-4 h-4 text-[#D4AF37]" /></div>
+              <p className="text-xl sm:text-2xl font-extrabold font-mono text-[#F5C451] mt-2">Ᵽ {userProfile.popCurrencyBalance.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2})}</p>
+              <span className="text-xs text-[#D4AF37]">View wallet →</span>
             </button>
+            <button onClick={() => onNavigate('wallet')} className="text-left bg-[#1A0D17] border border-[#7C1D5C]/50 hover:border-[#D4AF37] rounded-xl p-4">
+              <div className="flex justify-between items-center text-xs text-[#FFFAF1]/60"><span>Total Portfolio Value</span><TrendingUp className="w-4 h-4 text-[#D4AF37]" /></div>
+              <p className="text-xl sm:text-2xl font-extrabold font-mono text-[#FFFAF1] mt-2">Ᵽ {portfolioValue.toLocaleString('en-US', {minimumFractionDigits:2,maximumFractionDigits:2})}</p>
+              <span className="text-xs text-[#D4AF37]">Wallet + holdings →</span>
+            </button>
+            <button onClick={() => onNavigate('wallet')} className="text-left bg-[#1A0D17] border border-[#7C1D5C]/50 hover:border-[#D4AF37] rounded-xl p-4">
+              <div className="flex justify-between items-center text-xs text-[#FFFAF1]/60"><span>Your Celebrity Holdings</span><Crown className="w-4 h-4 text-[#D4AF37]" /></div>
+              <p className="text-xl sm:text-2xl font-extrabold text-[#FFFAF1] mt-2">{portfolio.length} <span className="text-sm font-normal text-[#FFFAF1]/60">positions</span></p>
+              <span className="text-xs text-[#D4AF37]">{portfolio.length ? 'View your holdings →' : 'Make your first trade →'}</span>
+            </button>
+          </div>
+          <div className="bg-[#1A0D17]/75 rounded-xl border border-[#7C1D5C]/30 p-3 flex flex-col sm:flex-row sm:items-center gap-3">
+            <span className="text-xs font-semibold text-[#D4AF37] shrink-0">Trending in this demo</span>
+            <div className="flex flex-wrap gap-2">
+              {topMovers.map(figure => <button key={figure.id} onClick={() => { onSelectFigure(figure); onOpenTrade(figure); }} className="rounded-lg px-3 py-2 bg-[#11070D] border border-[#7C1D5C]/50 hover:border-[#F5C451] flex items-center gap-2 text-xs">
+                <span className="font-semibold">{figure.ticker}</span><span className="text-[#2DD4BF]">+{figure.change24h.toFixed(1)}%</span><span className="text-[#D4AF37]">Trade ↗</span>
+              </button>)}
+            </div>
           </div>
         </div>
       </section>
@@ -118,7 +120,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* Search & Category Filter Bar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          <div className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => (
               <button
                 key={cat}
@@ -135,7 +137,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
 
           {/* Search Box */}
-          <div className="relative min-w-[280px]">
+          <div className="relative w-full sm:w-auto sm:min-w-[240px]">
             <Search className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -156,10 +158,10 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <h2 className="text-base font-extrabold text-[#FFFAF1] tracking-tight">
-                    Central Market Graph: {selectedFigure.name} (${selectedFigure.ticker})
+                    Price chart: {selectedFigure.name} (${selectedFigure.ticker})
                   </h2>
                   <span className="text-[11px] font-mono text-[#2DD4BF] font-semibold">
-                    Live Feed
+                    Simulated data
                   </span>
                 </div>
 
@@ -168,7 +170,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onClick={() => onOpenDetail(selectedFigure)}
                     className="text-xs font-bold text-[#F5C451] hover:underline"
                   >
-                    View Full Monograph
+                    View Profile
                   </button>
                   <button
                     onClick={() => onOpenTrade(selectedFigure)}
@@ -201,7 +203,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="flex items-center justify-between border-b border-[#7C1D5C]/30 pb-3">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-[#D4AF37]" />
-                  <h3 className="text-sm font-bold text-[#FFFAF1]">All 20 Listed Figures</h3>
+                  <h3 className="text-sm font-bold text-[#FFFAF1]">Listed Celebrities</h3>
                 </div>
                 <span className="text-xs text-[#D4AF37] font-mono">Ranked by Cap</span>
               </div>

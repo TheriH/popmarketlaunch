@@ -45,7 +45,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           </span>
         </div>
         <p className="text-xs text-[#FFFAF1]/70">
-          Manage your verified nickname, linked payment methods, privacy disclosures, and alert subscriptions.
+          Manage your demo nickname, privacy preferences, and trade alerts.
         </p>
       </div>
 
@@ -82,61 +82,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 type="email"
                 required
                 value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                readOnly
                 className="w-full px-3.5 py-2.5 bg-[#11070D] border border-[#7C1D5C]/50 rounded-xl text-xs text-[#FFFAF1] focus:outline-none focus:border-[#D4AF37]"
               />
             </div>
           </div>
         </div>
 
-        {/* Card & Financial Institution Settings */}
-        <div className="p-6 rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 space-y-4 shadow-xl">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#FFFAF1] border-b border-[#7C1D5C]/30 pb-3">
-            <CreditCard className="w-4 h-4 text-[#F5C451]" />
-            <span>Card Information & Banking Gateway</span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label className="block text-xs font-semibold text-[#FFFAF1]/80 mb-1">
-                Card Brand & Type
-              </label>
-              <input
-                type="text"
-                value={form.cardBrand}
-                onChange={(e) => setForm({ ...form, cardBrand: e.target.value })}
-                placeholder="e.g. Visa Infinite, Mastercard Black"
-                className="w-full px-3.5 py-2.5 bg-[#11070D] border border-[#7C1D5C]/50 rounded-xl text-xs text-[#FFFAF1] focus:outline-none focus:border-[#D4AF37]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-[#FFFAF1]/80 mb-1">
-                Card Last 4 Digits
-              </label>
-              <input
-                type="text"
-                maxLength={4}
-                value={form.cardLast4}
-                onChange={(e) => setForm({ ...form, cardLast4: e.target.value })}
-                className="w-full px-3.5 py-2.5 bg-[#11070D] border border-[#7C1D5C]/50 rounded-xl text-xs font-mono text-[#FFFAF1] focus:outline-none focus:border-[#D4AF37]"
-              />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-[#FFFAF1]/80 mb-1">
-                Connected Bank Name
-              </label>
-              <input
-                type="text"
-                value={form.bankName}
-                onChange={(e) => setForm({ ...form, bankName: e.target.value })}
-                placeholder="City National Bank (Bank of the Stars)"
-                className="w-full px-3.5 py-2.5 bg-[#11070D] border border-[#7C1D5C]/50 rounded-xl text-xs text-[#FFFAF1] focus:outline-none focus:border-[#D4AF37]"
-              />
-            </div>
-          </div>
-        </div>
+        <p className="text-xs text-[#F5C451]">This is a virtual trading account. No payment card or bank information is collected.</p>
 
         {/* Privacy & Alerts Preferences */}
         <div className="p-6 rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 space-y-4 shadow-xl">
