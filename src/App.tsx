@@ -116,10 +116,9 @@ export default function App() {
     try {
       await executeDemoTrade(fig.id, type, shares);
       await refreshAccount(accountEmail);
-      setTradeFigure(null);
       showToast(`${type === 'BUY' ? 'Bought' : 'Sold'} ${shares} shares of ${fig.name} (demo)`);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Trade failed');
+      throw err;
     } finally { setTradeBusy(false); }
   };
 
