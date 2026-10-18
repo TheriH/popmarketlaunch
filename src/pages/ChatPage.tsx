@@ -83,7 +83,7 @@ export const ChatPage: React.FC<ChatPageProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-bold text-[#FFFAF1]">
             <MessageSquare className="w-4 h-4 text-[#D4AF37]" />
-            <span>Broadcast Analysis to Hollywood Floor</span>
+            <span>Post</span>
           </div>
 
           {/* Ticker Tag selector & Sentiment buttons */}
