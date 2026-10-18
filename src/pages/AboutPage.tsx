@@ -27,12 +27,10 @@ export const AboutPage: React.FC = () => {
     e.preventDefault();
     if (!inquiryName || !inquiryEmail) return;
 
+    const subject = encodeURIComponent('POP Market: ' + inquiryType);
+    const body = encodeURIComponent('From: ' + inquiryName + ' (' + inquiryEmail + ')\n\n' + inquiryMessage);
+    window.location.href = 'mailto:moitherihanese19@gmail.com?subject=' + subject + '&body=' + body;
     setSubmitted(true);
-    setTimeout(() => {
-      setInquiryName('');
-      setInquiryEmail('');
-      setInquiryMessage('');
-    }, 1200);
   };
 
   return (
@@ -189,9 +187,9 @@ export const AboutPage: React.FC = () => {
             {submitted ? (
               <div className="p-6 rounded-xl bg-[#2DD4BF]/15 border border-[#2DD4BF]/30 text-center space-y-2">
                 <CheckCircle className="w-8 h-8 text-[#2DD4BF] mx-auto" />
-                <h4 className="text-sm font-bold text-[#FFFAF1]">Inquiry Received</h4>
+                <h4 className="text-sm font-bold text-[#FFFAF1]">Your Email App Was Opened</h4>
                 <p className="text-xs text-[#FFFAF1]/80">
-                  Our Hollywood market operations desk will respond to your submission within 24 hours.
+                  Please send the prepared email from your mail application. Nothing is transmitted automatically.
                 </p>
                 <button
                   type="button"
@@ -267,7 +265,7 @@ export const AboutPage: React.FC = () => {
                   className="w-full py-2.5 rounded-xl font-bold text-xs btn-hollywood-primary flex items-center justify-center gap-1.5 shadow-md"
                 >
                   <Send className="w-3.5 h-3.5 text-[#F5C451]" />
-                  <span>Transmit Inquiry to POP Market Team</span>
+                  <span>Compose Email to POP Market</span>
                 </button>
               </>
             )}
