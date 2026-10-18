@@ -27,12 +27,10 @@ export const AboutPage: React.FC = () => {
     e.preventDefault();
     if (!inquiryName || !inquiryEmail) return;
 
+    const subject = encodeURIComponent('POP Market: ' + inquiryType);
+    const body = encodeURIComponent('From: ' + inquiryName + ' (' + inquiryEmail + ')\n\n' + inquiryMessage);
+    window.location.href = 'mailto:moitherihanese19@gmail.com?subject=' + subject + '&body=' + body;
     setSubmitted(true);
-    setTimeout(() => {
-      setInquiryName('');
-      setInquiryEmail('');
-      setInquiryMessage('');
-    }, 1200);
   };
 
   return (
@@ -44,7 +42,7 @@ export const AboutPage: React.FC = () => {
           <span>FOUNDING MANIFESTO · POP MARKET HOLLYWOOD APPLICATION</span>
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#FFFAF1] tracking-tight leading-tight">
-          What If We Could Truly Put the Value of Famous People Just Like We Do Stocks?
+          Where Culture Meets the Market.
         </h1>
         <p className="text-sm text-[#FFFAF1]/80 leading-relaxed max-w-3xl">
           POP Market was founded on a simple question: "What if their stocks could react based on their current fame level, just like how politicians have their ratings?" On this platform, people who follow current media can finally interact with a market they understand: a market based on current affairs, pop culture and most of all, people.
@@ -66,18 +64,18 @@ export const AboutPage: React.FC = () => {
         <h2 className="text-xl font-bold text-[#FFFAF1] tracking-tight">
           The 4 Valuation Parameters & Contribution Table
         </h2>
-        <div className="rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 overflow-hidden shadow-xl">
-          <table className="w-full text-left text-xs">
+        <div className="rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 shadow-xl p-3 sm:p-5">
+          <table className="w-full table-fixed text-left text-xs break-words">
             <thead className="bg-[#11070D] text-[#D4AF37] uppercase font-mono border-b border-[#7C1D5C]/40 text-[10px]">
               <tr>
-                <th className="py-3.5 px-6">Valuation Parameter</th>
+                <th className="py-3.5 px-2 sm:px-4">Valuation Parameter</th>
                 <th className="py-3.5 px-6 font-mono text-center">% Contribution</th>
                 <th className="py-3.5 px-6">Evaluation Criteria & Primary Sources</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#7C1D5C]/30">
               <tr>
-                <td className="py-4 px-6 font-bold text-[#FFFAF1]">1st: Net Worth</td>
+                <td className="py-4 px-2 sm:px-4 font-bold text-[#FFFAF1]">1st: Net Worth</td>
                 <td className="py-4 px-6 font-mono font-bold text-[#D4AF37] text-center text-sm">30%</td>
                 <td className="py-4 px-6 text-[#FFFAF1]/80">Total Assets minus Total Liabilities; audited financial filings, master catalogs, real estate, and enterprise equity.</td>
               </tr>
@@ -160,15 +158,15 @@ export const AboutPage: React.FC = () => {
           <div className="space-y-3 pt-2 text-xs text-[#FFFAF1]/80">
             <div className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-[#D4AF37]" />
-              <span>desk@popmarket.io / inquiries@popmarket.io</span>
+              <span><a href="mailto:moitherihanese19@gmail.com" className="text-[#F5C451] underline break-all">moitherihanese19@gmail.com</a></span>
             </div>
             <div className="flex items-center gap-2.5">
               <Globe className="w-4 h-4 text-[#2DD4BF]" />
-              <span>Global Nodes: Los Angeles · New York · London · Paris</span>
+              <span>Online-first project · Contact by email</span>
             </div>
             <div className="flex items-center gap-2.5">
               <Share2 className="w-4 h-4 text-[#F5C451]" />
-              <span>Socials: @POPMarketExchange on X, Instagram & Discord</span>
+              <span>Official social accounts will be announced here</span>
             </div>
           </div>
         </div>
@@ -189,9 +187,9 @@ export const AboutPage: React.FC = () => {
             {submitted ? (
               <div className="p-6 rounded-xl bg-[#2DD4BF]/15 border border-[#2DD4BF]/30 text-center space-y-2">
                 <CheckCircle className="w-8 h-8 text-[#2DD4BF] mx-auto" />
-                <h4 className="text-sm font-bold text-[#FFFAF1]">Inquiry Received</h4>
+                <h4 className="text-sm font-bold text-[#FFFAF1]">Your Email App Was Opened</h4>
                 <p className="text-xs text-[#FFFAF1]/80">
-                  Our Hollywood market operations desk will respond to your submission within 24 hours.
+                  Please send the prepared email from your mail application. Nothing is transmitted automatically.
                 </p>
                 <button
                   type="button"
@@ -267,7 +265,7 @@ export const AboutPage: React.FC = () => {
                   className="w-full py-2.5 rounded-xl font-bold text-xs btn-hollywood-primary flex items-center justify-center gap-1.5 shadow-md"
                 >
                   <Send className="w-3.5 h-3.5 text-[#F5C451]" />
-                  <span>Transmit Inquiry to POP Market Team</span>
+                  <span>Compose Email to POP Market</span>
                 </button>
               </>
             )}

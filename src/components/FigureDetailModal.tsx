@@ -40,8 +40,19 @@ export const FigureDetailModal: React.FC<FigureDetailModalProps> = ({
     { label: '🏆 Sweeps Awards (+6.5%)', percent: 6.5, type: 'pos' },
     { label: '💰 $250M Business Mega-Deal (+8.0%)', percent: 8.0, type: 'pos' },
     { label: '📰 Controversial Press Crisis (-5.2%)', percent: -5.2, type: 'neg' },
-    { label: '🎤 Surprise Global Stadium Tour (+4.8%)', percent: 4.8, type: 'pos' },
+    { label: '🎤 Stadium tour / Live performance (+4.8%)', percent: 4.8, type: 'pos' },
   ];
+  const categoryPresets = figure.category === 'Athlete'
+    ? [{ label: '🏆 Wins championship (+6.5%)',percent:6.5,type:'pos' },{label:'🤕 Injury setback (-5.2%)',percent:-5.2,type:'neg'},{label:'🤝 Major sponsorship (+4.8%)',percent:4.8,type:'pos'}]
+    : figure.category === 'Actor' || figure.category === 'Director'
+    ? [{label:'🎬 Box-office hit (+6.5%)',percent:6.5,type:'pos'},{label:'🏆 Major film award (+4.8%)',percent:4.8,type:'pos'},{label:'🎞️ Project delay (-5.2%)',percent:-5.2,type:'neg'}]
+    : figure.category === 'Businessman'
+    ? [{label:'📈 Product success (+6.5%)',percent:6.5,type:'pos'},{label:'⚖️ Regulatory pressure (-5.2%)',percent:-5.2,type:'neg'},{label:'🤝 Major acquisition (+4.8%)',percent:4.8,type:'pos'}]
+    : figure.category === 'Politician'
+    ? [{label:'📊 Approval ratings rise (+4.8%)',percent:4.8,type:'pos'},{label:'📉 Polling decline (-5.2%)',percent:-5.2,type:'neg'},{label:'🏛️ Legislative success (+6.5%)',percent:6.5,type:'pos'}]
+    : figure.category === 'Creator'
+    ? [{label:'📱 Viral campaign (+6.5%)',percent:6.5,type:'pos'},{label:'🤝 Brand partnership (+4.8%)',percent:4.8,type:'pos'},{label:'📉 Engagement decline (-5.2%)',percent:-5.2,type:'neg'}]
+    : presets;
 
   const effectivePrice = shockImpact
     ? figure.currentPrice * (1 + shockImpact / 100)
@@ -60,7 +71,7 @@ export const FigureDetailModal: React.FC<FigureDetailModalProps> = ({
 
         {/* Profile Hero Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-2 border-b border-[#7C1D5C]/40 pb-6">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-col sm:flex-row items-start gap-4">
             <div className="relative">
               <img
                 src={figure.avatar}
@@ -123,7 +134,7 @@ export const FigureDetailModal: React.FC<FigureDetailModalProps> = ({
           <div className="flex items-center justify-between text-xs text-[#FFFAF1]/70">
             <span className="font-semibold uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5 font-mono">
               <Flame className="w-3.5 h-3.5 text-[#E21D48]" />
-              Live Stock Chart & Valuation Candlesticks
+              Interactive demo stock chart & scenarios
             </span>
             <span className="font-mono text-[#F5C451]">
               Market Cap: Ᵽ {(figure.marketCap / 1e9).toFixed(1)}B
@@ -156,11 +167,11 @@ export const FigureDetailModal: React.FC<FigureDetailModalProps> = ({
             )}
           </div>
           <p className="text-xs text-[#FFFAF1]/70">
-            Test how breaking red carpet events and viral cultural news shock the 30/20/15/35 valuation parameters in real-time.
+            Select a hypothetical event below to preview its possible valuation impact. Actual trading prices do not change.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {presets.map((preset, idx) => (
+            {categoryPresets.map((preset, idx) => (
               <button
                 key={idx}
                 onClick={() => {
@@ -191,7 +202,7 @@ export const FigureDetailModal: React.FC<FigureDetailModalProps> = ({
               <span className="text-[#FFFAF1]/80">
                 Simulated Valuation: <strong className="text-[#F5C451]">Ᵽ{effectivePrice.toFixed(2)}</strong> ({shockImpact > 0 ? '+' : ''}{shockImpact}%)
               </span>
-              <span className="text-[#2DD4BF] font-bold">Parameters Re-calculated</span>
+              <span className="text-[#2DD4BF] font-bold">Scenario estimate only</span>
             </div>
           )}
         </div>

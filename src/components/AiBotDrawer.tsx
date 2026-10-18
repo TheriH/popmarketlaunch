@@ -31,7 +31,7 @@ export const AiBotDrawer: React.FC<AiBotDrawerProps> = ({
   >([
     {
       sender: 'bot',
-      text: 'Welcome to POP Market! I am your Hollywood Sentiment AI Assistant. I can guide you through the celebrity stock exchange, explain our 30/20/15/35 valuation parameters, provide intelligence on all 20 listed icons, or connect you directly with the team.',
+      text: 'Welcome to POP Market! I am your POP Market Guide. I can guide you through the celebrity stock exchange, explain our 30/20/15/35 valuation parameters, provide intelligence on all 20 listed icons, or connect you directly with the team.',
     },
   ]);
   const [inputText, setInputText] = useState('');
@@ -61,27 +61,31 @@ export const AiBotDrawer: React.FC<AiBotDrawerProps> = ({
       let action: { label: string; page?: string; isContact?: boolean } | undefined = undefined;
 
       const lower = userMsg.toLowerCase();
+      const mentioned = figures.find(f => lower.includes(f.name.toLowerCase()) || lower.includes(f.ticker.toLowerCase()));
 
-      if (lower.includes('calculated') || lower.includes('parameter') || lower.includes('formula') || lower.includes('how')) {
+      if (mentioned && /price|value|worth|stock|share|about|compare|predict/.test(lower)) {
+        botResponse = `${mentioned.name} (${mentioned.ticker}) is currently listed at Ᵽ${mentioned.currentPrice.toFixed(2)} in the sample market. The model weights net worth, reported reputation, public sentiment and career achievements. Future prices are uncertain; the chart scenarios are illustrative.`;
+        action = {label:'Open celebrity profiles',page:'figures'};
+      } else if (lower.includes('calculated') || lower.includes('parameter') || lower.includes('formula') || lower.includes('how')) {
         botResponse =
           'POP Market evaluates every public figure against four deterministic parameters:\n\n' +
           '• 1st: Net Worth (30% weight) — Assets minus liabilities; monetary foundation.\n' +
           '• 2nd: Social Opinion (20% weight) — Verified reports from tier-1 entertainment & business press.\n' +
           '• 3rd: Public Sentiment (15% weight) — Social media devotion and mass public approval.\n' +
           '• 4th: Comparable Achievements (35% weight) — Irreplaceable milestones (Oscars, Grammys, World Cups, box office records).\n\n' +
-          'Together, these create real-time Candlestick updates in POP Currency (Ᵽ).';
+          'The displayed market prices are simulated; model inputs do not update live trading prices automatically.';
         action = { label: 'Explore About Page', page: 'about' };
       } else if (lower.includes('highest') || lower.includes('top') || lower.includes('musk') || lower.includes('swift')) {
         const sorted = [...figures].sort((a, b) => b.currentPrice - a.currentPrice);
         const top = sorted[0];
-        botResponse = `Currently, the highest valued stock is ${top.name} ($${top.ticker}) trading at Ᵽ${top.currentPrice.toFixed(2)} with a market cap of Ᵽ${(top.marketCap / 1e9).toFixed(1)}B, followed by Beyoncé ($BEYON) at Ᵽ875.00 and Taylor Swift ($TSWFT) at Ᵽ842.50.`;
+        botResponse = `Currently, the highest valued stock is ${top.name} ($${top.ticker}) trading at Ᵽ${top.currentPrice.toFixed(2)} with a market cap of Ᵽ${(top.marketCap / 1e9).toFixed(1)}B, based on the current sample data.`;
         action = { label: 'View All 20 Figures', page: 'figures' };
       } else if (lower.includes('news') || lower.includes('candle') || lower.includes('react')) {
         botResponse =
-          'Breaking news directly impact the 2nd Parameter (Social Opinion) and can immediately trigger real-time price candle jumps. In our News Hub, you can test breaking headlines to observe live price volatility in action.';
+          'News scenarios on POP Market are illustrative, and cannot change actual demo trading prices. You can explore sample sentiment and view the stock chart.';
         action = { label: 'Go to News Hub', page: 'news' };
       } else if (lower.includes('chat') || lower.includes('floor') || lower.includes('community')) {
-        botResponse = 'Connecting you to the live Trading Floor Chat where traders share insider rumors and debate celebrity trajectories.';
+        botResponse = 'Connecting you to the demo Trading Floor where traders discuss celebrities and debate celebrity trajectories.';
         action = { label: 'Enter Trading Floor', page: 'chat' };
       } else if (lower.includes('contact') || lower.includes('team') || lower.includes('apply')) {
         setShowContactForm(true);
@@ -105,6 +109,9 @@ export const AiBotDrawer: React.FC<AiBotDrawerProps> = ({
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setContactSent(true);
+    const subject = encodeURIComponent('POP Market: ' + contactSubject);
+    const body = encodeURIComponent('Reply to: ' + contactEmail + '\n\n' + contactMessage);
+    window.location.href = 'mailto:moitherihanese19@gmail.com?subject=' + subject + '&body=' + body;
     setTimeout(() => {
       setShowContactForm(false);
       setContactSent(false);
@@ -112,7 +119,7 @@ export const AiBotDrawer: React.FC<AiBotDrawerProps> = ({
         ...prev,
         {
           sender: 'bot',
-          text: `Thank you! Your inquiry regarding "${contactSubject}" has been transmitted to team@popmarket.io. Our team will review your message within 24 hours.`,
+          text: `Thank you! Your inquiry regarding "${contactSubject}" has opened in your email app. Please send it there to contact POP Market.`,
         },
       ]);
     }, 1200);
@@ -128,9 +135,9 @@ export const AiBotDrawer: React.FC<AiBotDrawerProps> = ({
           </div>
           <div>
             <div className="text-sm font-bold text-[#FFFAF1] flex items-center gap-2">
-              <span>Hollywood Sentiment AI</span>
+              <span>POP Market Guide</span>
               <span className="text-[10px] bg-[#7C1D5C] text-[#D4AF37] border border-[#D4AF37]/30 font-bold px-1.5 py-0.2 rounded font-mono">
-                Gemini
+                Guide
               </span>
             </div>
             <div className="text-[11px] text-[#D4AF37] font-mono">
@@ -243,7 +250,7 @@ export const AiBotDrawer: React.FC<AiBotDrawerProps> = ({
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span>Send Direct Inquiry</span>
+                  <span>Open Email App</span>
                 </>
               )}
             </button>

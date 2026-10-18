@@ -126,6 +126,16 @@ export const WalletPage: React.FC<WalletPageProps> = ({
       </div>
 
       <div className="rounded-xl border border-[#D4AF37]/40 bg-[#1A0D17] p-5 text-sm text-[#FFFAF1]/80">Simulation only: your Ᵽ125,000 welcome credits are virtual. Deposits, withdrawals and linked banks are not supported.</div>
+      {portfolio.length > 0 && <section className="rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 p-4 sm:p-6 space-y-3">
+        <h2 className="text-base font-bold text-[#F5C451]">Your Holdings · What-if Projections</h2>
+        <p className="text-xs text-[#FFFAF1]/60">Hypothetical seven-day values using fixed daily changes of -0.4%, 0%, or +0.4%. These are not forecasts or financial advice.</p>
+        <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">{portfolio.map(position=><div key={position.figureId} className="bg-[#11070D] border border-[#7C1D5C]/40 p-3 rounded-xl space-y-2">
+          <p className="font-semibold text-sm">{position.name} · {position.shares} shares</p>
+          <p className="text-xs text-[#D4AF37]">Now: Ᵽ{position.totalValue.toFixed(2)}</p>
+          {([['Bear',-.004],['Flat',0],['Bull',.004]] as const).map(([name,rate])=><div key={name} className="flex justify-between text-xs text-[#FFFAF1]/75"><span>{name} case</span><span>Ᵽ{(position.totalValue*Math.pow(1+rate,7)).toFixed(2)}</span></div>)}
+          <button onClick={()=>{const fig=figures.find(f=>f.id===position.figureId);if(fig)onOpenTrade(fig)}} className="text-xs font-semibold text-[#F5C451] underline">Trade this holding</button>
+        </div>)}</div>
+      </section>}
       {/* Active Holdings Table */}
       <div className="rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 overflow-hidden shadow-xl space-y-3 p-6">
         <div className="flex items-center justify-between">

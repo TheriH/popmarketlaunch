@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabase';
 import { UserProfile } from '../types';
 import {
   User,
@@ -22,6 +23,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onUpdateProfile,
 }) => {
   const [form, setForm] = useState<UserProfile>(userProfile);
+  const [traderId, setTraderId] = useState('');
+  useEffect(() => { void supabase?.auth.getUser().then(({data})=>setTraderId(data.user?.id||'')); }, []);
   const [saved, setSaved] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -38,18 +41,19 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         <div className="flex items-center gap-2">
           <Crown className="w-5 h-5 text-[#F5C451]" />
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#FFFAF1] tracking-tight">
-            VIP Trader Profile & Financial Settings
+            Trader Account & Settings
           </h1>
           <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#7C1D5C]/50 text-[#F5C451] border border-[#D4AF37]/40">
             Hollywood Elite Tier
           </span>
         </div>
         <p className="text-xs text-[#FFFAF1]/70">
-          Manage your demo nickname, privacy preferences, and trade alerts.
+          Manage your demo nickname, privacy preferences, and price alerts.
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="p-3 rounded-xl border border-[#D4AF37]/35 bg-[#1A0D17] text-xs"><span className="text-[#D4AF37] block mb-1">Your Demo Trader ID (not a bank account)</span><span className="break-all font-mono text-[#FFFAF1]">{traderId||'Loading account ID…'}</span></div>
         {/* Profile Identity Card */}
         <div className="p-6 rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 space-y-4 shadow-xl">
           <div className="flex items-center gap-2 text-sm font-bold text-[#FFFAF1] border-b border-[#7C1D5C]/30 pb-3">
@@ -89,7 +93,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           </div>
         </div>
 
-        <p className="text-xs text-[#F5C451]">This is a virtual trading account. No payment card or bank information is collected.</p>
+        <p className="text-xs text-[#F5C451]">Your account ID is associated with your Supabase login; no bank account number exists. This is virtual trading only.</p>
 
         {/* Privacy & Alerts Preferences */}
         <div className="p-6 rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 space-y-4 shadow-xl">
