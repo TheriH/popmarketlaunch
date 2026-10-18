@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabase';
 import { UserProfile } from '../types';
 import {
   User,
@@ -22,6 +23,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   onUpdateProfile,
 }) => {
   const [form, setForm] = useState<UserProfile>(userProfile);
+  const [traderId, setTraderId] = useState('');
+  useEffect(() => { void supabase?.auth.getUser().then(({data})=>setTraderId(data.user?.id||'')); }, []);
   const [saved, setSaved] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -50,6 +53,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="p-3 rounded-xl border border-[#D4AF37]/35 bg-[#1A0D17] text-xs"><span className="text-[#D4AF37] block mb-1">Your Demo Trader ID (not a bank account)</span><span className="break-all font-mono text-[#FFFAF1]">{traderId||'Loading account ID…'}</span></div>
         {/* Profile Identity Card */}
         <div className="p-6 rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 space-y-4 shadow-xl">
           <div className="flex items-center gap-2 text-sm font-bold text-[#FFFAF1] border-b border-[#7C1D5C]/30 pb-3">
