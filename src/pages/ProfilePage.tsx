@@ -38,14 +38,14 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         <div className="flex items-center gap-2">
           <Crown className="w-5 h-5 text-[#F5C451]" />
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#FFFAF1] tracking-tight">
-            VIP Trader Profile & Financial Settings
+            Trader Account & Settings
           </h1>
           <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#7C1D5C]/50 text-[#F5C451] border border-[#D4AF37]/40">
             Hollywood Elite Tier
           </span>
         </div>
         <p className="text-xs text-[#FFFAF1]/70">
-          Manage your demo nickname, privacy preferences, and trade alerts.
+          Manage your demo nickname, privacy preferences, and price alerts.
         </p>
       </div>
 
@@ -89,7 +89,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           </div>
         </div>
 
-        <p className="text-xs text-[#F5C451]">This is a virtual trading account. No payment card or bank information is collected.</p>
+        <p className="text-xs text-[#F5C451]">Your account ID is associated with your Supabase login; no bank account number exists. This is virtual trading only.</p>
 
         {/* Privacy & Alerts Preferences */}
         <div className="p-6 rounded-2xl bg-[#1A0D17] border border-[#7C1D5C]/50 space-y-4 shadow-xl">
