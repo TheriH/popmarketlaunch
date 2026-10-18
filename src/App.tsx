@@ -27,6 +27,7 @@ import { ChatPage } from './pages/ChatPage';
 import { WalletPage } from './pages/WalletPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { AboutPage } from './pages/AboutPage';
+import { BetaLaunchPage } from './pages/BetaLaunchPage';
 import { CatalystsPage } from './pages/CatalystsPage';
 import { TradeModal } from './components/TradeModal';
 import { FigureDetailModal } from './components/FigureDetailModal';
@@ -50,6 +51,7 @@ const initialFigures = INITIAL_PUBLIC_FIGURES.map((figure) => ({
 
 export default function App() {
   const [activePage, setActivePage] = useState<string>('home');
+  const [betaNoticeAccepted, setBetaNoticeAccepted] = useState(() => window.localStorage.getItem('popmarket-beta-notice-v1') === 'accepted');
   const [authLoading, setAuthLoading] = useState(true);
   const [recoveringPassword, setRecoveringPassword] = useState(false);
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
@@ -285,6 +287,7 @@ export default function App() {
         )}
 
         {activePage === 'about' && <AboutPage />}
+        {(activePage === 'privacy' || activePage === 'terms' || activePage === 'feedback') && <BetaLaunchPage section={activePage as 'privacy'|'terms'|'feedback'} />}
       </main>
 
       {/* Trade Modal */}
@@ -416,13 +419,21 @@ export default function App() {
         </div>
       )}
 
+      {!betaNoticeAccepted && <div role="dialog" aria-label="POP Market beta disclosure" className="fixed inset-0 z-[10000] bg-[#11070D]/90 flex items-center justify-center p-4">
+       <div className="w-full max-w-lg rounded-2xl border border-[#D4AF37]/50 p-6 bg-[#1A0D17] shadow-2xl space-y-4">
+        <h2 className="text-2xl font-bold text-[#F5C451]">Welcome to the POP Market Beta</h2>
+        <p className="text-sm text-[#FFFAF1]/85">POP Market is an entertainment simulation. Stocks, POP credits, forecasts, rankings and celebrity valuations are illustrative only. No real shares or real-money trading are offered. Trading Floor posts aren't shared between accounts, and price alerts do not send push or email notifications.</p>
+        <p className="text-xs text-[#FFFAF1]/70">By continuing, you acknowledge this beta notice. Review the <button className="underline text-[#F5C451]" onClick={()=>setActivePage('terms')}>Beta Terms</button> and <button className="underline text-[#F5C451]" onClick={()=>setActivePage('privacy')}>Privacy Notice</button> after entering. This acknowledgment is not a substitute for legal consent mechanisms.</p>
+        <button className="btn-hollywood-primary w-full rounded-xl py-3 font-bold" onClick={()=>{window.localStorage.setItem('popmarket-beta-notice-v1','accepted');setBetaNoticeAccepted(true);}}>I understand · Enter Beta</button>
+       </div>
+      </div>}
       {/* Quiet Footer */}
       <footer className="bg-[#11070D] border-t border-[#7C1D5C]/40 py-8 text-[#FFFAF1]/60 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="font-bold text-[#FFFAF1]">POP Market</span>
             <span className="text-[#D4AF37]">·</span>
-            <span>The World’s First Public Figure Equity Exchange</span>
+            <span>A Virtual Celebrity Market Simulation</span>
           </div>
           <div className="flex items-center gap-6 text-[11px] font-mono">
             <button onClick={() => setActivePage('about')} className="hover:text-[#F5C451] transition-colors">
@@ -437,7 +448,7 @@ export default function App() {
             <button onClick={() => setActivePage('news')} className="hover:text-[#F5C451] transition-colors">
               Candle Reactions
             </button>
-            <span className="text-[#FFFAF1]/40">© 2026 POP Market Inc.</span>
+            <span className="text-[#FFFAF1]/40">© 2026 POP Market · Beta</span>
           </div>
         </div>
       </footer>
