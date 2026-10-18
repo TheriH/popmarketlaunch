@@ -1,328 +1,48 @@
 import React, { useState } from 'react';
 import { PublicFigure } from '../types';
-
-interface StockChartProps {
-  figure: PublicFigure;
-  height?: number;
-  showCandles?: boolean;
-}
-
-export const StockChart: React.FC<StockChartProps> = ({
-  figure,
-  height = 260,
-  showCandles = false,
-}) => {
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const [chartType, setChartType] = useState<'line' | 'candle'>(
-    showCandles ? 'candle' : 'line'
-  );
-
-  const prices = figure.historicalPrices;
-  const isRising = figure.change24h >= 0;
-  // Graph line color: Market teal for rise (#2DD4BF), Warning coral for fall (#FF6B6B)
-  const strokeColor = isRising ? '#2DD4BF' : '#FF6B6B';
-  const avatarBorderColor = isRising ? '#2DD4BF' : '#E21D48';
-
-  const minPrice = Math.min(...prices) * 0.98;
-  const maxPrice = Math.max(...prices) * 1.02;
-  const range = maxPrice - minPrice || 1;
-
-  // Chart coordinates
-  const width = 640;
-  const paddingX = 40;
-  const paddingY = 30;
-  const chartWidth = width - paddingX * 2;
-  const chartHeight = height - paddingY * 2;
-
-  const points = prices.map((price, idx) => {
-    const x = paddingX + (idx / (prices.length - 1)) * chartWidth;
-    const y = height - paddingY - ((price - minPrice) / range) * chartHeight;
-    return { x, y, price };
-  });
-
-  const pathD = points.reduce((acc, pt, idx) => {
-    return idx === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`;
-  }, '');
-
-  // Last point is the tail of the graph where figure's avatar sits
-  const lastPoint = points[points.length - 1];
-
-  const activePoint =
-    hoverIndex !== null && points[hoverIndex] ? points[hoverIndex] : lastPoint;
-
-  return (
-    <div className="w-full rounded-2xl bg-[#1A0D17] p-5 shadow-2xl border border-[#7C1D5C]/50 text-[#FFFAF1] select-none">
-      {/* Chart Header Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#7C1D5C]/30">
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <img
-              src={figure.avatar}
-              alt={figure.name}
-              referrerPolicy="no-referrer"
-              className="w-12 h-12 rounded-full object-cover border-2 shadow-lg"
-              style={{ borderColor: avatarBorderColor }}
-            />
-            <div
-              className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-[#1A0D17] flex items-center justify-center text-[9px] font-bold ${
-                isRising ? 'bg-[#2DD4BF] text-[#11070D]' : 'bg-[#E21D48] text-[#FFFAF1]'
-              }`}
-            >
-              {isRising ? '▲' : '▼'}
-            </div>
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-base text-[#FFFAF1]">
-                {figure.name}
-              </span>
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#11070D] text-[#D4AF37] border border-[#D4AF37]/30">
-                ${figure.ticker}
-              </span>
-              <span className="text-xs text-[#D4AF37] font-medium hidden sm:inline">
-                {figure.category}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-xs mt-0.5">
-              <span className="font-mono font-bold text-lg text-[#FFFAF1]">
-                Ᵽ {activePoint.price.toFixed(2)}
-              </span>
-              <span
-                className={`font-mono font-bold px-1.5 py-0.5 rounded text-xs ${
-                  isRising ? 'bg-[#2DD4BF]/15 text-[#2DD4BF]' : 'bg-[#FF6B6B]/15 text-[#FF6B6B]'
-                }`}
-              >
-                {isRising ? '+' : ''}
-                {figure.change24h.toFixed(2)}%
-              </span>
-              <span className="text-[11px] text-[#FFFAF1]/50 font-mono">24h Hollywood Volume</span>
-            </div>
-          </div>
-        </div>
-
-        {/* View Switcher: Line / Candlestick */}
-        <div className="flex items-center gap-1 bg-[#11070D] p-1 rounded-xl text-xs font-medium border border-[#7C1D5C]/40">
-          <button
-            onClick={() => setChartType('line')}
-            className={`px-3 py-1 rounded-lg transition-all ${
-              chartType === 'line'
-                ? 'bg-[#7C1D5C] text-[#FFFAF1] shadow font-bold border border-[#D4AF37]/40'
-                : 'text-[#FFFAF1]/60 hover:text-[#FFFAF1]'
-            }`}
-          >
-            Line
-          </button>
-          <button
-            onClick={() => setChartType('candle')}
-            className={`px-3 py-1 rounded-lg transition-all ${
-              chartType === 'candle'
-                ? 'bg-[#7C1D5C] text-[#FFFAF1] shadow font-bold border border-[#D4AF37]/40'
-                : 'text-[#FFFAF1]/60 hover:text-[#FFFAF1]'
-            }`}
-          >
-            Candles
-          </button>
-        </div>
-      </div>
-
-      {/* SVG Canvas Area */}
-      <div className="relative mt-2 overflow-hidden bg-[#11070D]/60 rounded-xl border border-[#7C1D5C]/20" style={{ height }}>
-        {chartType === 'line' ? (
-          <svg
-            viewBox={`0 0 ${width} ${height}`}
-            className="w-full h-full overflow-visible"
-            onMouseLeave={() => setHoverIndex(null)}
-          >
-            <defs>
-              <linearGradient
-                id={`gradient-hwood-${figure.id}`}
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop offset="0%" stopColor={strokeColor} stopOpacity="0.35" />
-                <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
-              </linearGradient>
-            </defs>
-
-            {/* Horizontal Grid lines */}
-            {[0.25, 0.5, 0.75].map((pct) => {
-              const y = paddingY + chartHeight * pct;
-              const val = maxPrice - pct * range;
-              return (
-                <g key={pct}>
-                  <line
-                    x1={paddingX}
-                    y1={y}
-                    x2={width - paddingX}
-                    y2={y}
-                    stroke="#7C1D5C"
-                    strokeOpacity="0.25"
-                    strokeDasharray="4 4"
-                  />
-                  <text
-                    x={paddingX - 8}
-                    y={y + 4}
-                    fill="#D4AF37"
-                    fontSize="10"
-                    textAnchor="end"
-                    fontFamily="monospace"
-                    opacity="0.8"
-                  >
-                    Ᵽ{val.toFixed(0)}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Area fill */}
-            <path
-              d={`${pathD} L ${lastPoint.x} ${height - paddingY} L ${
-                points[0].x
-              } ${height - paddingY} Z`}
-              fill={`url(#gradient-hwood-${figure.id})`}
-            />
-
-            {/* Main Graph Line (Teal for rise, Coral for fall) */}
-            <path
-              d={pathD}
-              fill="none"
-              stroke={strokeColor}
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Hover Guides */}
-            {hoverIndex !== null && points[hoverIndex] && (
-              <g>
-                <line
-                  x1={points[hoverIndex].x}
-                  y1={paddingY}
-                  x2={points[hoverIndex].x}
-                  y2={height - paddingY}
-                  stroke="#F5C451"
-                  strokeDasharray="3 3"
-                  strokeOpacity="0.7"
-                />
-                <circle
-                  cx={points[hoverIndex].x}
-                  cy={points[hoverIndex].y}
-                  r="6"
-                  fill={strokeColor}
-                  stroke="#FFFAF1"
-                  strokeWidth="2.5"
-                />
-              </g>
-            )}
-
-            {/* Invisible mouse capture zones */}
-            {points.map((pt, idx) => (
-              <rect
-                key={idx}
-                x={pt.x - chartWidth / points.length / 2}
-                y={0}
-                width={chartWidth / points.length}
-                height={height}
-                fill="transparent"
-                onMouseEnter={() => setHoverIndex(idx)}
-                className="cursor-crosshair"
-              />
-            ))}
-
-            {/* Circular Profile Picture AT THE TAIL of the graph (POP Market Signature Spec) */}
-            <g transform={`translate(${lastPoint.x}, ${lastPoint.y})`}>
-              {/* Outer pulse ring */}
-              <circle
-                r="19"
-                fill={strokeColor}
-                opacity="0.25"
-                className="animate-ping"
-              />
-              {/* Circular border */}
-              <circle
-                r="16"
-                fill="#1A0D17"
-                stroke={avatarBorderColor}
-                strokeWidth="3"
-              />
-              <clipPath id={`avatar-clip-${figure.id}`}>
-                <circle r="14" cx="0" cy="0" />
-              </clipPath>
-              <image
-                href={figure.avatar}
-                x="-14"
-                y="-14"
-                width="28"
-                height="28"
-                clipPath={`url(#avatar-clip-${figure.id})`}
-                preserveAspectRatio="xMidYMid slice"
-              />
-            </g>
-          </svg>
-        ) : (
-          /* Candlestick Mode */
-          <div className="w-full h-full flex items-end justify-between px-6 py-4">
-            {figure.candleData.map((candle, idx) => {
-              const isGreen = candle.close >= candle.open;
-              const candleColor = isGreen ? '#2DD4BF' : '#FF6B6B';
-              const candleHeight = Math.max(
-                Math.abs(candle.close - candle.open) * 4,
-                8
-              );
-              const wickHeight = Math.max((candle.high - candle.low) * 4, 16);
-
-              return (
-                <div
-                  key={idx}
-                  className="flex flex-col items-center flex-1 group relative cursor-pointer"
-                >
-                  {/* Wick */}
-                  <div
-                    className="w-[2px]"
-                    style={{
-                      height: `${wickHeight}px`,
-                      backgroundColor: candleColor,
-                    }}
-                  />
-                  {/* Body */}
-                  <div
-                    className="w-8 rounded-sm my-[-8px] transition-transform group-hover:scale-110 shadow-sm"
-                    style={{
-                      height: `${candleHeight}px`,
-                      backgroundColor: candleColor,
-                    }}
-                  />
-                  {/* Tooltip on hover */}
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-full mb-2 bg-[#1A0D17] text-[#FFFAF1] text-[10px] p-2 rounded-lg border border-[#7C1D5C] shadow-xl whitespace-nowrap z-20 pointer-events-none font-mono">
-                    <div className="text-[#D4AF37] font-bold">Time: {candle.timestamp}</div>
-                    <div>Open: Ᵽ{candle.open}</div>
-                    <div>High: Ᵽ{candle.high}</div>
-                    <div>Low: Ᵽ{candle.low}</div>
-                    <div>Close: Ᵽ{candle.close}</div>
-                  </div>
-                  <span className="text-[10px] text-[#FFFAF1]/50 font-mono mt-2">
-                    {candle.timestamp}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Chart Footer Indicator */}
-      <div className="flex items-center justify-between pt-3 border-t border-[#7C1D5C]/30 text-[11px] font-mono text-[#FFFAF1]/60">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#D4AF37]" />
-          <span>Tail Anchor: Live Cultural Valuation Node</span>
-        </div>
-        <span className="text-[#2DD4BF] font-semibold flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-ping" />
-          Live Hollywood Sentiment Feed
-        </span>
-      </div>
-    </div>
-  );
+type Props={figure:PublicFigure;height?:number;showCandles?:boolean};
+export const StockChart:React.FC<Props>=({figure,height=280,showCandles=false})=>{
+ const [view,setView]=useState<'1W'|'1M'|'3M'|'ALL'>('ALL');
+ const [mode,setMode]=useState<'line'|'candles'>(showCandles?'candles':'line');
+ const [hover,setHover]=useState<number|null>(null);
+ const [scenario,setScenario]=useState<'off'|'bear'|'base'|'bull'>('off');
+ const [horizon,setHorizon]=useState(7);
+ const [investment,setInvestment]=useState(1);
+ const original=figure.historicalPrices.length?figure.historicalPrices:[figure.currentPrice];
+ const count=view==='1W'?7:view==='1M'?30:view==='3M'?90:original.length;
+ const prices=original.slice(-count);
+ const current=figure.currentPrice;
+ const momentum=prices.length>1 ? (prices[prices.length-1]-prices[0])/Math.max(prices[0],1) : 0;
+ // Deliberately capped scenario assumptions, not statistical forecasts or live data.
+ const daily=scenario==='bear'?-0.004:scenario==='bull'?0.004:Math.max(-0.002,Math.min(0.002,momentum/Math.max(prices.length,1)));
+ const projected=Array.from({length:horizon},(_,i)=>current*Math.pow(1+daily,i+1));
+ const values=scenario==='off'?prices:[...prices,...projected];
+ const width=700,plotLeft=54,plotRight=20,top=26,bottom=38;
+ const lo=Math.min(...values)*0.985,hi=Math.max(...values)*1.015,span=Math.max(hi-lo,1);
+ const x=(i:number)=>plotLeft+(i/Math.max(values.length-1,1))*(width-plotLeft-plotRight);
+ const y=(v:number)=>top+(hi-v)/span*(height-top-bottom);
+ const line=(arr:number[],offset=0)=>arr.map((v,i)=>(i===0?'M':'L')+x(i+offset).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+ const active=hover===null?prices.length-1:Math.max(0,Math.min(hover,values.length-1));
+ const showFuture=active>=prices.length;
+ const displayValue=values[active]??current;
+ return <div className="w-full min-w-0 bg-[#1A0D17] border border-[#7C1D5C]/50 rounded-2xl p-3 sm:p-5 space-y-3 text-[#FFFAF1]">
+  <div className="flex flex-wrap gap-3 items-center justify-between">
+   <div className="flex gap-2 items-center"><img src={figure.avatar} className="w-10 h-10 rounded-full object-cover" alt=""/><div><p className="font-bold">{figure.name} · {figure.ticker}</p><p className="font-mono text-xl text-[#F5C451]">Ᵽ{displayValue.toFixed(2)} <span className="text-[10px] text-[#FFFAF1]/60">{showFuture?'hypothetical':'sample history'}</span></p></div></div>
+   <div className="flex flex-wrap gap-1">{(['1W','1M','3M','ALL'] as const).map(v=><button key={v} onClick={()=>{setView(v);setHover(null)}} className={'px-2.5 py-1.5 text-xs rounded-lg '+(view===v?'bg-[#7C1D5C] text-[#F5C451]':'bg-[#11070D]')}>{v}</button>)}</div>
+  </div>
+  <div className="flex flex-wrap gap-2 items-center justify-between">
+   <div className="flex gap-1">{(['line','candles'] as const).map(v=><button key={v} onClick={()=>setMode(v)} className={'text-xs rounded-lg px-3 py-1.5 '+(mode===v?'bg-[#7C1D5C]':'bg-[#11070D]')}>{v==='line'?'Line':'Candles'}</button>)}</div>
+   <div className="flex items-center gap-2"><label htmlFor={'scenario-'+figure.id} className="text-xs text-[#D4AF37]">Projection</label><select id={'scenario-'+figure.id} value={scenario} onChange={e=>{setScenario(e.target.value as typeof scenario);setHover(null)}} className="bg-[#11070D] rounded-lg text-xs p-2 border border-[#7C1D5C]"><option value="off">Off</option><option value="bear">Bear case</option><option value="base">Base case</option><option value="bull">Bull case</option></select><select aria-label="Projection horizon" value={horizon} onChange={e=>setHorizon(Number(e.target.value))} className="bg-[#11070D] rounded-lg text-xs p-2 border border-[#7C1D5C]"><option value={7}>7 days</option><option value={30}>30 days</option></select></div>
+  </div>
+  <div className="w-full touch-pan-y" style={{height}}>
+   <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full" role="img" aria-label={`Interactive sample price history for ${figure.name}`} onPointerLeave={()=>setHover(null)} onPointerMove={e=>{const rect=e.currentTarget.getBoundingClientRect();const fraction=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));setHover(Math.round((fraction*width-plotLeft)/(width-plotLeft-plotRight)*(values.length-1)))}}>
+    {[0,.25,.5,.75,1].map(t=><g key={t}><line x1={plotLeft} x2={width-plotRight} y1={top+t*(height-top-bottom)} y2={top+t*(height-top-bottom)} stroke="#7C1D5C" strokeOpacity=".5" strokeDasharray="4 5"/><text x={plotLeft-5} y={top+t*(height-top-bottom)+4} fill="#D4AF37" fontSize="10" textAnchor="end">{(hi-t*span).toFixed(0)}</text></g>)}
+    {mode==='line'?<path d={line(prices)} fill="none" stroke="#2DD4BF" strokeWidth="3" strokeLinejoin="round"/>:prices.map((p,i)=>{const previous=i?prices[i-1]:p;const up=p>=previous;return <g key={i}><line x1={x(i)} x2={x(i)} y1={y(Math.max(p,previous)*1.001)} y2={y(Math.min(p,previous)*.999)} stroke={up?'#2DD4BF':'#FF6B6B'} strokeWidth="1.5"/><rect x={x(i)-Math.max(1,250/prices.length)/2} y={Math.min(y(p),y(previous))} width={Math.max(1,250/prices.length)} height={Math.max(2,Math.abs(y(p)-y(previous)))} fill={up?'#2DD4BF':'#FF6B6B'}/></g>})}
+    {scenario!=='off'&&<><line x1={x(prices.length-1)} x2={x(prices.length-1)} y1={top} y2={height-bottom} stroke="#F5C451" strokeDasharray="3 5"/><path d={line([current,...projected],prices.length-1)} fill="none" stroke="#F5C451" strokeWidth="2.5" strokeDasharray="6 5"/></>}
+    {hover!==null&&<><line x1={x(active)} x2={x(active)} y1={top} y2={height-bottom} stroke="#FFFAF1" strokeOpacity=".6" strokeDasharray="4 4"/><circle cx={x(active)} cy={y(displayValue)} r="5" fill="#F5C451"/></>}
+   </svg>
+  </div>
+  {scenario!=='off'&&<div className="border border-[#D4AF37]/30 bg-[#11070D] p-3 rounded-xl text-xs space-y-1"><p className="font-bold text-[#F5C451]">{scenario.toUpperCase()} scenario after {horizon} days: Ᵽ{projected[projected.length-1].toFixed(2)} per share</p><p>For {investment} virtual share{investment!==1?'s':''}: Ᵽ{(investment*projected[projected.length-1]).toFixed(2)} (change Ᵽ{((projected[projected.length-1]-current)*investment).toFixed(2)})</p><label className="flex items-center gap-2">Shares <input min={1} max={10000} value={investment} type="number" onChange={e=>setInvestment(Math.max(1,Number(e.target.value)||1))} className="w-24 bg-[#1A0D17] border border-[#7C1D5C] rounded p-1"/></label><p className="text-[#FFFAF1]/60">Illustrative arithmetic scenarios, NOT predictions or financial advice. No future data or confidence interval is available.</p></div>}
+  <p className="text-[11px] text-[#FFFAF1]/55">Move your pointer or finger across the chart to inspect sample values. Time ranges slice sample observations, not verified calendar data.</p>
+ </div>;
 };
