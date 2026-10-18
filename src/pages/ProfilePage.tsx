@@ -15,7 +15,7 @@ import {
 
 interface ProfilePageProps {
   userProfile: UserProfile;
-  onUpdateProfile: (updated: Partial<UserProfile>) => void;
+  onUpdateProfile: (updated: Partial<UserProfile>) => Promise<void>;
 }
 
 export const ProfilePage: React.FC<ProfilePageProps> = ({
@@ -26,12 +26,15 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const [traderId, setTraderId] = useState('');
   useEffect(() => { void supabase?.auth.getUser().then(({data})=>setTraderId(data.user?.id||'')); }, []);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onUpdateProfile(form);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2500);
+    setSaving(true); setSaved(false); setSaveError('');
+    try { await onUpdateProfile(form); setSaved(true); }
+    catch (error) { setSaveError(error instanceof Error ? error.message : 'Could not save account settings.'); }
+    finally { setSaving(false); }
   };
 
   return (
