@@ -42,6 +42,17 @@ export const FigureDetailModal: React.FC<FigureDetailModalProps> = ({
     { label: '📰 Controversial Press Crisis (-5.2%)', percent: -5.2, type: 'neg' },
     { label: '🎤 Stadium tour / Live performance (+4.8%)', percent: 4.8, type: 'pos' },
   ];
+  const categoryPresets = figure.category === 'Athlete'
+    ? [{ label: '🏆 Wins championship (+6.5%)',percent:6.5,type:'pos' },{label:'🤕 Injury setback (-5.2%)',percent:-5.2,type:'neg'},{label:'🤝 Major sponsorship (+4.8%)',percent:4.8,type:'pos'}]
+    : figure.category === 'Actor' || figure.category === 'Director'
+    ? [{label:'🎬 Box-office hit (+6.5%)',percent:6.5,type:'pos'},{label:'🏆 Major film award (+4.8%)',percent:4.8,type:'pos'},{label:'🎞️ Project delay (-5.2%)',percent:-5.2,type:'neg'}]
+    : figure.category === 'Businessman'
+    ? [{label:'📈 Product success (+6.5%)',percent:6.5,type:'pos'},{label:'⚖️ Regulatory pressure (-5.2%)',percent:-5.2,type:'neg'},{label:'🤝 Major acquisition (+4.8%)',percent:4.8,type:'pos'}]
+    : figure.category === 'Politician'
+    ? [{label:'📊 Approval ratings rise (+4.8%)',percent:4.8,type:'pos'},{label:'📉 Polling decline (-5.2%)',percent:-5.2,type:'neg'},{label:'🏛️ Legislative success (+6.5%)',percent:6.5,type:'pos'}]
+    : figure.category === 'Creator'
+    ? [{label:'📱 Viral campaign (+6.5%)',percent:6.5,type:'pos'},{label:'🤝 Brand partnership (+4.8%)',percent:4.8,type:'pos'},{label:'📉 Engagement decline (-5.2%)',percent:-5.2,type:'neg'}]
+    : presets;
 
   const effectivePrice = shockImpact
     ? figure.currentPrice * (1 + shockImpact / 100)
@@ -160,7 +171,7 @@ export const FigureDetailModal: React.FC<FigureDetailModalProps> = ({
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-            {presets.map((preset, idx) => (
+            {categoryPresets.map((preset, idx) => (
               <button
                 key={idx}
                 onClick={() => {
