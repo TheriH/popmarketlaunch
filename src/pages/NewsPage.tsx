@@ -74,11 +74,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               Paparazzi Wire & Candle Reactions
             </h1>
             <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-[#7C1D5C]/50 text-[#F5C451] border border-[#D4AF37]/40">
-              Live Hollywood Sentiment Feed
+              Demo sentiment feed
             </span>
           </div>
           <p className="text-xs text-[#FFFAF1]/70 mt-1 max-w-xl">
-            Verified news reports dynamically impacting the 2nd Parameter (Social Opinion, 20%) and 3rd Parameter (Public Sentiment, 15%).
+            Sample news scenarios illustrating the 2nd Parameter (Social Opinion, 20%) and 3rd Parameter (Public Sentiment, 15%).
           </p>
         </div>
 
@@ -106,11 +106,11 @@ export const NewsPage: React.FC<NewsPageProps> = ({
           <div className="flex items-center gap-2">
             <Zap className="w-4 h-4 text-[#F5C451]" />
             <h3 className="text-sm font-bold text-[#FFFAF1]">
-              Simulate Real-time Breaking Event & Candle Reaction
+              What-if news impact preview (does not change trading prices)
             </h3>
           </div>
           <span className="text-[11px] text-[#2DD4BF] font-mono font-semibold">
-            ● Arbitrage Reaction Engine Active
+            ● Scenario only
           </span>
         </div>
 
@@ -223,7 +223,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               type="submit"
               className="w-full py-2 px-3 text-xs font-bold btn-hollywood-primary rounded-lg transition-colors shadow"
             >
-              Broadcast Shock
+              Preview Impact
             </button>
           </div>
         </form>
