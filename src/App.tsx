@@ -103,7 +103,7 @@ export default function App() {
       void applySession(data.user?.email || null);
     });
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
+      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && new URLSearchParams(window.location.search).get('recovery') === '1')) {
         setRecoveringPassword(true);
         setAuthLoading(false);
         return;
@@ -172,7 +172,7 @@ export default function App() {
     ? portfolio.find((p) => p.figureId === tradeFigure.id)?.shares || 0
     : 0;
 
-  if (recoveringPassword) return <PasswordRecovery onComplete={() => { setRecoveringPassword(false); void supabase?.auth.signOut(); }} />;
+  if (recoveringPassword) return <PasswordRecovery onComplete={() => { window.history.replaceState({}, '', '/'); setRecoveringPassword(false); void supabase?.auth.signOut(); }} />;
   if (!supabase) return <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] p-10">{accountError || 'Supabase configuration required.'}</div>;
   if (authLoading) return <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] p-10">Loading your POP account…</div>;
   if (!accountEmail) return <><AuthGate />{accountError && <p className="text-red-400 bg-[#11070D] text-center p-3">{accountError}</p>}</>;
