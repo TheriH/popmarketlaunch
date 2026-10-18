@@ -38,6 +38,7 @@ export async function updateDemoPreferences(nickname: string, privacy: 'public'|
   if (!supabase) throw new Error('Supabase is not configured.');
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error('Sign in required.');
-  const { error } = await supabase.from('profiles').update({ nickname: nickname.trim().slice(0, 40), privacy, trade_alerts: tradeAlerts }).eq('id', auth.user.id);
+  const { data, error } = await supabase.from('profiles').update({ nickname: nickname.trim().slice(0, 40), privacy, trade_alerts: tradeAlerts }).eq('id', auth.user.id).select('id,nickname').maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error('Profile was not updated. Please confirm your Supabase account and profile row exist.');
 }

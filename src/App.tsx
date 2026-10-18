@@ -103,7 +103,7 @@ export default function App() {
       void applySession(data.user?.email || null);
     });
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
+      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && new URLSearchParams(window.location.search).get('recovery') === '1')) {
         setRecoveringPassword(true);
         setAuthLoading(false);
         return;
@@ -130,11 +130,12 @@ export default function App() {
   };
 
   const handleExecuteTrade = async (fig: PublicFigure, type: 'BUY' | 'SELL', shares: number, _totalAmount: number) => {
-    if (!accountEmail || tradeBusy) return;
+    if (!accountEmail) throw new Error('Sign in before trading.');
+    if (tradeBusy) throw new Error('A trade is already being processed. Please wait.');
     setTradeBusy(true);
     try {
       await executeDemoTrade(fig.id, type, shares);
-      await refreshAccount(accountEmail);
+      try { await refreshAccount(accountEmail); } catch (refreshError) { showToast('Trade submitted but account refresh failed. Please reload to verify your balance.'); throw refreshError; }
       showToast(`${type === 'BUY' ? 'Bought' : 'Sold'} ${shares} shares of ${fig.name} (demo)`);
     } catch (err) {
       throw err;
@@ -159,7 +160,7 @@ export default function App() {
       },
       ...prev,
     ]);
-    showToast('Analysis posted to public trading floor');
+    showToast('Post added locally. Other users cannot see it, and it will disappear after refresh.');
   };
 
   const handleRegisterFigure = (newFig: PublicFigure) => {
@@ -172,7 +173,7 @@ export default function App() {
     ? portfolio.find((p) => p.figureId === tradeFigure.id)?.shares || 0
     : 0;
 
-  if (recoveringPassword) return <PasswordRecovery onComplete={() => { setRecoveringPassword(false); void supabase?.auth.signOut(); }} />;
+  if (recoveringPassword) return <PasswordRecovery onComplete={() => { window.history.replaceState({}, '', '/'); setRecoveringPassword(false); void supabase?.auth.signOut(); }} />;
   if (!supabase) return <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] p-10">{accountError || 'Supabase configuration required.'}</div>;
   if (authLoading) return <div className="min-h-screen bg-[#11070D] text-[#FFFAF1] p-10">Loading your POP account…</div>;
   if (!accountEmail) return <><AuthGate />{accountError && <p className="text-red-400 bg-[#11070D] text-center p-3">{accountError}</p>}</>;
@@ -275,14 +276,10 @@ export default function App() {
         {activePage === 'profile' && (
           <ProfilePage
             userProfile={userProfile}
-            onUpdateProfile={(updated) => {
-              void (async () => {
-                try {
-                  await updateDemoPreferences(updated.nickname || userProfile.nickname, updated.privacy || userProfile.privacy, updated.tradeAlerts ?? userProfile.tradeAlerts);
-                  if (accountEmail) await refreshAccount(accountEmail);
-                  showToast('Profile preferences saved');
-                } catch (err) { showToast(err instanceof Error ? err.message : 'Save failed'); }
-              })();
+            onUpdateProfile={async (updated) => {
+              await updateDemoPreferences(updated.nickname || userProfile.nickname, updated.privacy || userProfile.privacy, updated.tradeAlerts ?? userProfile.tradeAlerts);
+              if (accountEmail) await refreshAccount(accountEmail);
+              showToast('Profile preferences saved');
             }}
           />
         )}

@@ -20,7 +20,9 @@ export function AuthGate() {
   };
   const resetPassword = async () => {
     if (!supabase || !email) { setMessage('Enter your email first.'); return; }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/?recovery=1` });
+    setBusy(false);
     setMessage(error?.message || 'If this address is registered, a reset email has been sent.');
   };
   return <main className="min-h-screen bg-[#11070D] flex items-center justify-center p-6 text-[#FFFAF1]">
@@ -32,7 +34,7 @@ export function AuthGate() {
       <input required type="password" minLength={8} autoComplete={register ? 'new-password' : 'current-password'} placeholder="Password (8+ characters)" value={password} onChange={e => setPassword(e.target.value)} className="w-full bg-[#11070D] border border-[#7C1D5C] rounded-lg p-3" />
       <button disabled={busy} className="w-full rounded-lg bg-[#7C1D5C] py-3 font-bold disabled:opacity-50">{busy ? 'Please wait…' : register ? 'Create free demo account' : 'Sign in'}</button>
       <button type="button" onClick={() => { setRegister(!register); setMessage(''); }} className="text-[#F5C451] text-sm">{register ? 'Already registered? Sign in' : 'New here? Create an account'}</button>
-      {!register && <button type="button" onClick={resetPassword} className="block text-sm text-[#FFFAF1]/70">Forgot password?</button>}
+      {!register && <button type="button" disabled={busy} onClick={resetPassword} className="block text-sm text-[#FFFAF1]/70">Forgot password?</button>}
       {message && <p role="status" className="text-sm text-[#F5C451]">{message}</p>}
       <p className="text-xs text-[#FFFAF1]/60">Simulation only. No real shares, deposits, or bank transfers.</p>
     </form>

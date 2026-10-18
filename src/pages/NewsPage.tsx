@@ -74,7 +74,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               Paparazzi Wire & Candle Reactions
             </h1>
             <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-[#7C1D5C]/50 text-[#F5C451] border border-[#D4AF37]/40">
-              Demo sentiment feed
+              Demo scenarios, not live market news
             </span>
           </div>
           <p className="text-xs text-[#FFFAF1]/70 mt-1 max-w-xl">
@@ -116,7 +116,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
 
         {/* Quick Presets */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-[#D4AF37] font-semibold">Live Arbitrage Presets:</span>
+          <span className="text-xs text-[#D4AF37] font-semibold">Sample scenarios:</span>
           <button
             onClick={() =>
               onSimulateNews(
@@ -223,7 +223,7 @@ export const NewsPage: React.FC<NewsPageProps> = ({
               type="submit"
               className="w-full py-2 px-3 text-xs font-bold btn-hollywood-primary rounded-lg transition-colors shadow"
             >
-              Preview Impact
+              Preview Unavailable
             </button>
           </div>
         </form>

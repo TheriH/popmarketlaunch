@@ -210,6 +210,7 @@ export const TradeModal: React.FC<TradeModalProps> = ({
               </div>
             )}
 
+            {!canSubmit && <p role="status" className="text-xs text-[#F5C451]">{tradeType === 'SELL' && ownedShares === 0 ? 'You do not own this celebrity yet. Buy a share before selling.' : tradeType === 'BUY' && maxAffordableShares < 1 ? 'Your available virtual balance cannot cover one share.' : tradeType === 'SELL' ? `You own ${ownedShares} shares. Lower the quantity to sell.` : 'Reduce the quantity to fit your virtual balance.'}</p>}
             {errorMessage && <p role="alert" className="text-xs text-[#FF6B6B]">{errorMessage}</p>}
             {/* Submit Action */}
             <button
