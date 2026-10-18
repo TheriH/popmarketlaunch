@@ -159,7 +159,7 @@ export default function App() {
       },
       ...prev,
     ]);
-    showToast('Analysis posted to public trading floor');
+    showToast('Post added locally. Other users cannot see it, and it will disappear after refresh.');
   };
 
   const handleRegisterFigure = (newFig: PublicFigure) => {
@@ -275,14 +275,10 @@ export default function App() {
         {activePage === 'profile' && (
           <ProfilePage
             userProfile={userProfile}
-            onUpdateProfile={(updated) => {
-              void (async () => {
-                try {
-                  await updateDemoPreferences(updated.nickname || userProfile.nickname, updated.privacy || userProfile.privacy, updated.tradeAlerts ?? userProfile.tradeAlerts);
-                  if (accountEmail) await refreshAccount(accountEmail);
-                  showToast('Profile preferences saved');
-                } catch (err) { showToast(err instanceof Error ? err.message : 'Save failed'); }
-              })();
+            onUpdateProfile={async (updated) => {
+              await updateDemoPreferences(updated.nickname || userProfile.nickname, updated.privacy || userProfile.privacy, updated.tradeAlerts ?? userProfile.tradeAlerts);
+              if (accountEmail) await refreshAccount(accountEmail);
+              showToast('Profile preferences saved');
             }}
           />
         )}
